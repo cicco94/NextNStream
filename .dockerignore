@@ -1,0 +1,12 @@
+node_modules
+dist
+out-tsc
+.angular
+.git
+.github
+.idea
+.vscode
+docs
+tools
+*.md
+compose.yaml

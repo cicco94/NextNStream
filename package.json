@@ -8,7 +8,9 @@
     "start:score-manager": "ng serve score-manager",
     "build": "ng build score-manager && ng build shell",
     "test": "ng test score-manager --watch=false && ng test shell --watch=false",
-    "serve:dist": "node tools/serve-dist.mjs"
+    "serve:dist": "node tools/serve-dist.mjs",
+    "docker:up": "docker compose up --build -d",
+    "docker:down": "docker compose down"
   },
   "dependencies": {
     "@angular/common": "~22.3.0",
