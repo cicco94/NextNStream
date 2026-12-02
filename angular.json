@@ -220,6 +220,113 @@
           }
         }
       }
+    },
+    "contacts": {
+      "projectType": "application",
+      "root": "projects/contacts",
+      "sourceRoot": "projects/contacts/src",
+      "prefix": "ct",
+      "architect": {
+        "build": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "projectName": "contacts"
+          },
+          "configurations": {
+            "production": {
+              "target": "contacts:esbuild:production"
+            },
+            "development": {
+              "target": "contacts:esbuild:development",
+              "dev": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "esbuild": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/contacts",
+            "browser": "projects/contacts/src/main.ts",
+            "tsConfig": "projects/contacts/tsconfig.app.json",
+            "polyfills": [
+              "es-module-shims"
+            ],
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/contacts/public"
+              }
+            ],
+            "styles": [
+              "projects/contacts/src/styles.css"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
+            "test": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "polyfills": []
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "projectName": "contacts",
+            "target": "contacts:serve-original:development",
+            "devServer": true,
+            "dev": true,
+            "port": 0,
+            "rebuildDelay": 500
+          }
+        },
+        "serve-original": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "port": 4202
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "contacts:esbuild:production"
+            },
+            "development": {
+              "buildTarget": "contacts:esbuild:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "runner": "vitest",
+            "tsConfig": "projects/contacts/tsconfig.spec.json",
+            "buildTarget": "contacts:esbuild:test"
+          }
+        }
+      }
     }
   }
 }

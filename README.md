@@ -2,15 +2,16 @@
 
 Frontend of **NextNStream**, built as Angular micro-frontends.
 
-Two Angular 22 apps live in this one workspace and are joined together **in the browser at runtime**
+Three Angular 22 apps live in this one workspace and are joined together **in the browser at runtime**
 by [Native Federation](https://www.npmjs.com/package/@angular-architects/native-federation):
 
 | Project | Role | Dev URL |
 |---|---|---|
 | `projects/shell` | **Host**: the NextNStream layout (topbar, left menu, footer) | http://localhost:4200 |
 | `projects/score-manager` | **Remote** (micro-frontend): the Score Manager product | http://localhost:4201 |
+| `projects/contacts` | **Remote** (micro-frontend): contacts of the author (mobile, email, LinkedIn, GitHub) | http://localhost:4202 |
 
-The shell shows score-manager inside its layout at `/score-manager`.
+The shell shows score-manager inside its layout at `/score-manager` and contacts at `/contacts`.
 **Live:** https://nextnstream.web.app
 score-manager calls the Spring Boot backend from `../score-manager`, deployed on Google Cloud Run
 (https://score-manager-791045478622.europe-west1.run.app).
@@ -21,6 +22,7 @@ score-manager calls the Spring Boot backend from `../score-manager`, deployed on
 |---|---|---|
 | **NextNStream** (live) | [nextnstream.web.app](https://nextnstream.web.app) | Home of NextNStream, served through Firebase Hosting |
 | Score Manager page | [nextnstream.web.app/score-manager](https://nextnstream.web.app/score-manager) | The product, inside the layout |
+| Contacts page | [nextnstream.web.app/contacts](https://nextnstream.web.app/contacts) | Mobile, email, LinkedIn, GitHub |
 | Frontend on Cloud Run (direct) | [nextnstream-frontend-…run.app](https://nextnstream-frontend-791045478622.europe-west1.run.app) | Same site, original Cloud Run address |
 | **Score Manager API** (live) | [score-manager-…run.app](https://score-manager-791045478622.europe-west1.run.app) | Base URL of the REST API |
 | Swagger UI | […/swagger-ui.html](https://score-manager-791045478622.europe-west1.run.app/swagger-ui.html) | Try `GET /scores` and `POST /scores` from the browser |
@@ -143,7 +145,7 @@ You **don't** need a global Angular CLI: the npm scripts use the one in `node_mo
 
 ```powershell
 npm test      # all unit tests must pass
-npm start     # starts both apps
+npm start     # starts all the apps (shell + micro-frontends)
 ```
 
 Open **http://localhost:4200**. You should see the NextNStream layout. Click **Score Manager**
@@ -162,25 +164,26 @@ See [Which backend is used](#which-backend-is-used).
 cd C:\Users\cicco\Projects\nextnstream-frontend
 git pull                 # get the latest changes (if you work with a remote repo)
 npm install              # only needed if package.json / package-lock.json changed
-npm start                # starts score-manager (4201) and shell (4200)
+npm start                # starts score-manager (4201), contacts (4202) and shell (4200)
 ```
 
 Open **http://localhost:4200**. Stop everything with **Ctrl + C** in the terminal.
 
-Code changes reload automatically in the browser, in both apps.
+Code changes reload automatically in the browser, in all the apps.
 
 ### Other ways to run
 
 | Command | What it does |
 |---|---|
-| `npm start` | Both apps together (the usual choice) |
+| `npm start` | All apps together (the usual choice) |
 | `npm run start:shell` | Only the shell on :4200 (score-manager shows "not available") |
 | `npm run start:score-manager` | Only score-manager on :4201, without the layout. Handy when you work only on that product |
+| `npm run start:contacts` | Only contacts on :4202, without the layout |
 | `npm test` | All unit tests once (score-manager, then shell) |
 | `npx ng test score-manager` | Tests of one project in **watch mode** (re-run on every save) |
 | `npx ng test shell` | Same, for the shell |
-| `npm run build` | Production build of both apps into `dist/` |
-| `npm run serve:dist` | Serves the production build (after `npm run build`) on :4200 and :4201 |
+| `npm run build` | Production build of all the apps into `dist/` |
+| `npm run serve:dist` | Serves the production build (after `npm run build`) on :4200, :4201 and :4202 |
 | `npm run docker:up` / `docker:down` | Builds and runs the whole frontend in Docker on :4200 ([Docker](#4b-docker-and-deploy-on-google-cloud)) |
 
 ### Which backend is used
@@ -226,6 +229,7 @@ npm test
   - `shell/src/app/app.routes.spec.ts`: score-manager is loaded, fallback page when it's down (with a fake federation runtime)
   - `score-manager/src/app/score.service.spec.ts`: HTTP calls to `/scores`, error messages
   - `score-manager/src/app/leaderboard/leaderboard.component.spec.ts`: table, highlight, 429 message
+  - `contacts/src/app/contacts.component.spec.ts`: the four contacts and their links, copy button
 
 **On GitHub (CI):** `.github/workflows/tests.yml` runs `npm ci`, `npm test` and `npm run build`
 on every push and pull request (Node 24, Ubuntu). See the results in the repository's **Actions** tab.
@@ -273,8 +277,8 @@ A plain static file server works only if it sends CORS headers for score-manager
 `index.html` for page URLs: the project has a small server script that does both.
 
 ```powershell
-npm run build          # builds both apps into dist/
-npm run serve:dist     # serves them: shell on :4200, score-manager on :4201
+npm run build          # builds all the apps into dist/
+npm run serve:dist     # serves them: shell on :4200, score-manager on :4201, contacts on :4202
 ```
 
 Open **http://localhost:4200**. Stop with **Ctrl + C**.
@@ -285,7 +289,7 @@ Open **http://localhost:4200**. Stop with **Ctrl + C**.
 `serve:dist` runs `tools/serve-dist.mjs`, a small web server with no extra dependencies that
 behaves like the production servers should:
 
-- **score-manager** (:4201) is served with CORS headers, so the shell can load it
+- **score-manager** (:4201) and **contacts** (:4202) are served with CORS headers, so the shell can load them
 - **shell** (:4200) sends `index.html` for unknown URLs, so reloading `/score-manager` works
 - the API is called directly on Cloud Run, like in development
 
@@ -305,7 +309,8 @@ deployed on Cloud Run ([Which backend is used](#which-backend-is-used)).
 ```
 nextnstream-frontend image (nginx)
 ├── /                          shell (layout + home)
-└── /mfe/score-manager/        score-manager micro-frontend
+├── /mfe/score-manager/        score-manager micro-frontend
+└── /mfe/contacts/             contacts micro-frontend
 browser ──► https://…run.app/scores   backend (separate, already online)
 ```
 
@@ -334,7 +339,7 @@ docker run --rm -p 4200:8080 nextnstream-frontend
   files go into `nginx:stable-alpine`, so the final image is small and has no Node.js inside.
 - **nginx** (`docker/nginx.conf.template`):
   - listens on `$PORT` (8080 by default), the port Cloud Run gives to the container
-  - serves the shell at `/` and score-manager at `/mfe/score-manager/`: everything comes from the
+  - serves the shell at `/`, score-manager at `/mfe/score-manager/` and contacts at `/mfe/contacts/`: everything comes from the
     **same address**, so loading the micro-frontend needs no CORS
   - generates `federation.manifest.json` on every request from the address the site was opened with
     (`http://localhost:4200/...` locally, `https://<service>.run.app/...` on Cloud Run): the **same image**
@@ -530,7 +535,7 @@ nextnstream-frontend/
 ├── compose.yaml                 docker compose up --build → http://localhost:4200
 ├── docker/nginx.conf.template   nginx config of the image
 ├── .github/workflows/tests.yml  CI: tests + build on every push and pull request
-├── package.json                 one set of dependencies for both apps
+├── package.json                 one set of dependencies for all the apps
 ├── tools/serve-dist.mjs         serves the production build locally (npm run serve:dist)
 └── projects/
     ├── shell/
@@ -545,16 +550,22 @@ nextnstream-frontend/
     │           ├── menu.ts              left menu entries
     │           ├── layout/              topbar, sidebar, footer
     │           └── pages/               home, "remote not available"
-    └── score-manager/
+    ├── score-manager/
+    │   ├── federation.config.mjs    exposes ./routes
+    │   └── src/
+    │       ├── main.ts / bootstrap.ts   used only when it runs alone on :4201
+    │       └── app/
+    │           ├── score-manager.routes.ts   PUBLIC API: the routes the shell loads
+    │           ├── score-manager.component.ts  the page
+    │           ├── leaderboard/             GET /scores
+    │           ├── submit-score/            POST /scores
+    │           └── score.service.ts         HTTP calls (backend URL) + error messages
+    └── contacts/
         ├── federation.config.mjs    exposes ./routes
-        └── src/
-            ├── main.ts / bootstrap.ts   used only when it runs alone on :4201
-            └── app/
-                ├── score-manager.routes.ts   PUBLIC API: the routes the shell loads
-                ├── score-manager.component.ts  the page
-                ├── leaderboard/             GET /scores
-                ├── submit-score/            POST /scores
-                └── score.service.ts         HTTP calls (backend URL) + error messages
+        └── src/app/
+            ├── contacts.routes.ts       PUBLIC API: the routes the shell loads at /contacts
+            ├── contacts.component.*     the page: one card per contact, with a "Copy" button
+            └── contacts.ts              the contact data (edit here)
 ```
 
 ### Things to remember
@@ -627,7 +638,7 @@ The official extension from the Angular team.
 
 - Open http://localhost:4200/score-manager: the tree shows the shell layout (`nns-root`, `nns-topbar`,
   `nns-sidebar`, ...) **and** the score-manager components (`sm-score-manager`, `sm-leaderboard`,
-  `sm-submit-score`) together. That's the proof that both apps share the same Angular instance.
+  `sm-submit-score`) together. That's the proof that the shell and the micro-frontends share the same Angular instance.
 - Select `sm-leaderboard` and watch the `scores`, `loading` and `error` signals change while you search.
 - Select `nns-root` and toggle `sidebarCollapsed` to collapse the left menu without clicking.
 

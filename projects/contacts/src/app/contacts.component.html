@@ -1,0 +1,22 @@
+<h1>✉️ Contacts</h1>
+<p class="intro">Let's talk: about NextNStream, the technology behind it, or a job opportunity.</p>
+
+<div class="grid">
+  @for (contact of contacts; track contact.label) {
+    <article class="card">
+      <span class="icon">{{ contact.icon }}</span>
+      <div class="text">
+        <h2>{{ contact.label }}</h2>
+        <a
+          [href]="contact.href"
+          [attr.target]="isExternal(contact) ? '_blank' : null"
+          [attr.rel]="isExternal(contact) ? 'noopener' : null"
+          >{{ contact.value }}</a
+        >
+      </div>
+      <button type="button" (click)="copy(contact)" [attr.aria-label]="'Copy ' + contact.label">
+        {{ copied() === contact.label ? 'Copied!' : 'Copy' }}
+      </button>
+    </article>
+  }
+</div>

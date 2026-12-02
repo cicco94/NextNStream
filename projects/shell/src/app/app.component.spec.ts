@@ -17,7 +17,7 @@ describe('AppComponent (layout)', () => {
     const el: HTMLElement = fixture.nativeElement;
 
     expect(el.querySelector('nns-topbar')?.textContent).toContain('NextNStream');
-    expect(el.querySelectorAll('nns-sidebar a').length).toBe(2);
+    expect(el.querySelectorAll('nns-sidebar a').length).toBe(3);
     expect(el.querySelector('main router-outlet')).toBeTruthy();
     expect(el.querySelector('nns-footer')).toBeTruthy();
   });

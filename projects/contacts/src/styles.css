@@ -1,0 +1,8 @@
+/* Only used when contacts runs standalone (http://localhost:4202).
+   Inside the shell, the shell's global styles apply instead. */
+html, body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: #f5f5f7;
+  color: #1f2937;
+}
