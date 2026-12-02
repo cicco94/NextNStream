@@ -6,6 +6,7 @@ import { Score } from './score.model';
 /** The score-manager backend (Cloud Run). The same URL is used in every environment. */
 export const SCORE_API_BASE_URL = 'https://score-manager-791045478622.europe-west1.run.app';
 
+
 /**
  * Base URL of the backend, injectable so tests (or a future environment) can replace it.
  * The backend must allow the frontend's origin in its CORS configuration
