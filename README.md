@@ -169,6 +169,9 @@ npm test
   - `score-manager/src/app/score.service.spec.ts`: HTTP calls to `/scores`, error messages
   - `score-manager/src/app/leaderboard/leaderboard.component.spec.ts`: table, highlight, 429 message
 
+**On GitHub (CI):** `.github/workflows/tests.yml` runs `npm ci`, `npm test` and `npm run build`
+on every push and pull request (Node 24, Ubuntu). See the results in the repository's **Actions** tab.
+
 **Manual end-to-end check:**
 
 1. `npm start` (the backend on Cloud Run is used by default).
@@ -284,6 +287,7 @@ npm install
 ```
 nextnstream-frontend/
 ├── angular.json                 both projects + their build/serve/test targets
+├── .github/workflows/tests.yml  CI: tests + build on every push and pull request
 ├── package.json                 one set of dependencies for both apps
 ├── tools/serve-dist.mjs         serves the production build locally (npm run serve:dist)
 └── projects/
