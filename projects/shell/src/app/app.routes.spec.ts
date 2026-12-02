@@ -24,6 +24,17 @@ describe('shell routes', () => {
     expect(result).toBe(remoteRoutes);
   });
 
+  it('loads the routes exposed by contacts', async () => {
+    const remoteRoutes: Routes = [{ path: '', children: [] }];
+    const load = vi.fn().mockResolvedValue({ CONTACTS_ROUTES: remoteRoutes });
+    const route = routes(fakeFederation(load)).find((r) => r.path === 'contacts')!;
+
+    const result = await route.loadChildren!();
+
+    expect(load).toHaveBeenCalledWith('contacts', './routes');
+    expect(result).toBe(remoteRoutes);
+  });
+
   it('shows the "not available" page when score-manager cannot be loaded', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const load = vi.fn().mockRejectedValue(new Error('remote down'));

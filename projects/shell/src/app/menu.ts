@@ -8,4 +8,5 @@ export interface MenuItem {
 export const MENU: MenuItem[] = [
   { label: 'Home', icon: '🏠', link: '/' },
   { label: 'Score Manager', icon: '🏆', link: '/score-manager' },
+  { label: 'Contacts', icon: '✉️', link: '/contacts' },
 ];

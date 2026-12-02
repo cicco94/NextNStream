@@ -1,5 +1,6 @@
 // Serves the PRODUCTION build locally, like a real web server would:
 //   - score-manager  → http://localhost:4201  (with CORS, so the shell can load it)
+//   - contacts       → http://localhost:4202  (with CORS)
 //   - shell          → http://localhost:4200  (SPA fallback)
 // The backend is called directly by the browser (Cloud Run), so no API proxy is needed.
 // Uses only Node's built-in modules: no extra dependency needed.
@@ -54,5 +55,6 @@ function staticServer({ name, dir, port, cors = false, spa = false }) {
 }
 
 staticServer({ name: 'score-manager', dir: 'dist/score-manager/browser', port: 4201, cors: true });
+staticServer({ name: 'contacts', dir: 'dist/contacts/browser', port: 4202, cors: true });
 staticServer({ name: 'shell', dir: 'dist/shell/browser', port: 4200, spa: true });
 console.log('Ctrl + C to stop');
