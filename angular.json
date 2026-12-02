@@ -15,7 +15,9 @@
       "architect": {
         "build": {
           "builder": "@angular-architects/native-federation:build",
-          "options": {},
+          "options": {
+            "projectName": "shell"
+          },
           "configurations": {
             "production": {
               "target": "shell:esbuild:production"
@@ -79,10 +81,12 @@
         "serve": {
           "builder": "@angular-architects/native-federation:build",
           "options": {
+            "projectName": "shell",
             "target": "shell:serve-original:development",
-            "rebuildDelay": 0,
+            "devServer": true,
             "dev": true,
-            "port": 0
+            "port": 0,
+            "rebuildDelay": 500
           }
         },
         "serve-original": {
@@ -119,7 +123,9 @@
       "architect": {
         "build": {
           "builder": "@angular-architects/native-federation:build",
-          "options": {},
+          "options": {
+            "projectName": "score-manager"
+          },
           "configurations": {
             "production": {
               "target": "score-manager:esbuild:production"
@@ -183,10 +189,12 @@
         "serve": {
           "builder": "@angular-architects/native-federation:build",
           "options": {
+            "projectName": "score-manager",
             "target": "score-manager:serve-original:development",
-            "rebuildDelay": 0,
+            "devServer": true,
             "dev": true,
-            "port": 0
+            "port": 0,
+            "rebuildDelay": 500
           }
         },
         "serve-original": {
