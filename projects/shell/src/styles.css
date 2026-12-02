@@ -1,0 +1,22 @@
+:root {
+  --nns-primary: #6d28d9;
+  --nns-primary-dark: #4c1d95;
+  --nns-accent: #22d3ee;
+  --nns-bg: #f5f5f7;
+  --nns-surface: #ffffff;
+  --nns-text: #1f2937;
+  --nns-muted: #6b7280;
+  --nns-border: #e5e7eb;
+  --nns-topbar-height: 56px;
+  --nns-sidebar-width: 220px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--nns-text);
+  background: var(--nns-bg);
+}

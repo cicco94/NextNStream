@@ -1,0 +1,40 @@
+<section class="card">
+  <h2>Leaderboard</h2>
+
+  <form [formGroup]="form" (ngSubmit)="search()">
+    <label>
+      Game ID
+      <input type="number" formControlName="gameId" min="1" />
+    </label>
+    <label>
+      Username
+      <input type="text" formControlName="username" placeholder="cicco94" />
+    </label>
+    <button type="submit" [disabled]="loading()">{{ loading() ? 'Loading…' : 'Show' }}</button>
+  </form>
+
+  @if (error(); as message) {
+    <p class="error">{{ message }}</p>
+  }
+
+  @if (scores(); as list) {
+    @if (list.length === 0) {
+      <p class="empty">No scores for this game yet.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr><th>#</th><th>Player</th><th class="num">Score</th></tr>
+        </thead>
+        <tbody>
+          @for (s of list; track $index; let i = $index) {
+            <tr [class.me]="s.username === player()">
+              <td>{{ i < 10 ? i + 1 : '…' }}</td>
+              <td>{{ s.username }}</td>
+              <td class="num">{{ s.score }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+</section>

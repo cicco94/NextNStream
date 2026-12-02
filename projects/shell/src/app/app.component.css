@@ -1,0 +1,25 @@
+.layout {
+  display: grid;
+  grid-template-columns: var(--nns-sidebar-width) 1fr;
+  grid-template-rows: var(--nns-topbar-height) 1fr auto;
+  grid-template-areas:
+    'topbar topbar'
+    'sidebar content'
+    'sidebar footer';
+  height: 100vh;
+  transition: grid-template-columns 0.2s ease;
+}
+
+.layout.collapsed {
+  grid-template-columns: 64px 1fr;
+}
+
+.topbar { grid-area: topbar; }
+.sidebar { grid-area: sidebar; }
+.footer { grid-area: footer; }
+
+.content {
+  grid-area: content;
+  overflow: auto;
+  padding: 24px;
+}

@@ -1,0 +1,26 @@
+<section class="card">
+  <h2>Submit a score</h2>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <label>
+      Game ID
+      <input type="number" formControlName="gameId" min="1" />
+    </label>
+    <label>
+      Username
+      <input type="text" formControlName="username" />
+    </label>
+    <label>
+      Score
+      <input type="number" formControlName="score" />
+    </label>
+    <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Submit' }}</button>
+  </form>
+
+  @if (savedId(); as id) {
+    <p class="success">✅ Score saved (id <code>{{ id }}</code>).</p>
+  }
+  @if (error(); as message) {
+    <p class="error">{{ message }}</p>
+  }
+</section>

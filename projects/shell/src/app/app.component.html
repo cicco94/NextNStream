@@ -1,0 +1,9 @@
+<div class="layout" [class.collapsed]="sidebarCollapsed()">
+  <nns-topbar class="topbar" (menuToggle)="toggleSidebar()" />
+  <nns-sidebar class="sidebar" [items]="menu" [collapsed]="sidebarCollapsed()" />
+  <main class="content">
+    <!-- Pages of the shell AND micro-frontends are rendered here -->
+    <router-outlet />
+  </main>
+  <nns-footer class="footer" />
+</div>

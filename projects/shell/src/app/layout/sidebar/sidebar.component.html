@@ -1,0 +1,15 @@
+<nav [class.collapsed]="collapsed()">
+  @for (item of items(); track item.link) {
+    <a
+      [routerLink]="item.link"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: item.link === '/' }"
+      [title]="item.label"
+    >
+      <span class="icon">{{ item.icon }}</span>
+      @if (!collapsed()) {
+        <span class="label">{{ item.label }}</span>
+      }
+    </a>
+  }
+</nav>

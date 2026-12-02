@@ -1,0 +1,28 @@
+.card {
+  padding: 20px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+}
+h2 { margin: 0 0 12px; font-size: 18px; }
+form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #6b7280; }
+input { padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; width: 140px; }
+input.ng-invalid.ng-touched { border-color: #dc2626; }
+button {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 6px;
+  background: var(--nns-primary, #6d28d9);
+  color: #fff;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.6; cursor: default; }
+.error { color: #b91c1c; }
+.empty { color: #6b7280; }
+table { width: 100%; margin-top: 16px; border-collapse: collapse; }
+th, td { padding: 8px; text-align: left; border-bottom: 1px solid #f3f4f6; }
+th { font-size: 12px; text-transform: uppercase; color: #6b7280; }
+.num { text-align: right; }
+tr.me { background: #ede9fe; font-weight: 600; }
+.success { color: #15803d; }
