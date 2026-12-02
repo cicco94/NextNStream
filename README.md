@@ -27,6 +27,18 @@ score-manager calls the Spring Boot backend from `../score-manager`, deployed on
 └──────────────────────────────────────────────┘
 ```
 
+### How the data flows
+
+![NextNStream data flow: frontend → cloud backend → database](docs/images/nextnstream-flow.png)
+
+NextNStream is made of two halves:
+
+- **Next**: this repository. The home and the frontend of every product, **built with Generative AI**.
+  It sends data to the backend and shows the results live.
+- **Stream**: the cloud backend ([score-manager](https://github.com/cicco94/score-manager)), built by hand
+  with Java and Spring Boot on Google Cloud Run. It validates every request, applies rate limiting,
+  records **logs and metrics**, and writes every event to the **database**.
+
 ---
 
 ## 1. First time (setup on a new PC)

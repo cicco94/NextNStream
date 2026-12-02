@@ -1,0 +1,47 @@
+<section class="hero">
+  <p class="eyebrow">Two halves, one platform</p>
+  <h1><span class="next">Next</span><span class="n">N</span><span class="stream">Stream</span></h1>
+  <p class="lead">
+    A product platform built from two halves: an experience <strong>generated with Generative AI</strong>,
+    powered by <strong>live data streamed from the cloud</strong> by services engineered by hand.
+  </p>
+  <nns-flow-diagram />
+</section>
+
+<section class="pillars">
+  <article class="pillar next">
+    <span class="badge">✨ Made with Generative AI</span>
+    <h2>Next <small>the experience</small></h2>
+    <p>
+      This home and the frontend of every product are generated with Generative AI (Claude):
+      architecture, components, tests, CI and documentation, all reviewed by a human.
+    </p>
+    <ul>
+      <li>Angular 22 + TypeScript 6</li>
+      <li>Micro-frontends with Native Federation v4</li>
+      <li>Signals and zoneless change detection</li>
+      <li>Vitest unit tests, GitHub Actions CI</li>
+    </ul>
+  </article>
+
+  <article class="pillar stream">
+    <span class="badge">☁️ Cloud · Big Data · Hand-crafted</span>
+    <h2>Stream <small>the data</small></h2>
+    <p>
+      Live data served from the cloud by Java / Spring services whose core is designed and written
+      by hand. Every event is stored and ranked in real time, on infrastructure built to scale out.
+    </p>
+    <ul>
+      <li>Java 27 + Spring Boot 4.2</li>
+      <li>Scalable cloud database: every event is kept</li>
+      <li>Docker containers autoscaled by Google Cloud Run, with built-in logs and metrics</li>
+      <li>Integration tests on a real database with Testcontainers</li>
+    </ul>
+  </article>
+</section>
+
+<h2 class="section-title">Products</h2>
+@for (product of products; track product.link) {
+  <nns-product-showcase [product]="product" />
+}
+<div class="coming-soon">➕ More products are on the way: each one is a new micro-frontend plugged into this shell.</div>
