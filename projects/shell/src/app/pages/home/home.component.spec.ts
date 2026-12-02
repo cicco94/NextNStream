@@ -22,6 +22,16 @@ describe('HomeComponent', () => {
     expect(el.querySelector('.pillar.stream')?.textContent).toContain('Cloud');
   });
 
+  it('shows the data flow diagram: frontend → cloud backend → database', async () => {
+    const el = await render();
+    const diagram = el.querySelector('nns-flow-diagram svg')!;
+
+    expect(diagram.textContent).toContain('Frontend');
+    expect(diagram.textContent).toContain('Cloud · Backend');
+    expect(diagram.textContent).toContain('Logs & metrics');
+    expect(diagram.textContent).toContain('Database');
+  });
+
   it('shows the Score Manager preview with its technology stack and a link to it', async () => {
     const el = await render();
     const showcase = el.querySelector('nns-product-showcase')!;
@@ -29,7 +39,7 @@ describe('HomeComponent', () => {
     expect(showcase.querySelector('h3')?.textContent).toBe('Score Manager');
     expect(showcase.querySelectorAll('.group').length).toBe(3);
     expect(showcase.textContent).toContain('Spring Boot 4.2');
-    expect(showcase.textContent).toContain('MongoDB Atlas');
+    expect(showcase.textContent).toContain('Cloud database');
     expect(showcase.querySelector('a.primary')?.getAttribute('href')).toBe('/score-manager');
   });
 });

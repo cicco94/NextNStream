@@ -1,0 +1,81 @@
+<figure>
+  <svg viewBox="0 0 900 272" role="img" aria-labelledby="flow-title flow-desc">
+    <title id="flow-title">How data flows in NextNStream</title>
+    <desc id="flow-desc">
+      The frontend sends data to the cloud backend, which validates it, records logs and metrics,
+      and writes it to the database. Live results go back to the frontend.
+    </desc>
+
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" class="arrow-head" />
+      </marker>
+    </defs>
+
+    <!-- 1. Frontend -->
+    <g class="node next">
+      <rect x="10" y="40" width="230" height="200" rx="16" />
+      <text x="125" y="78" class="kicker">NEXT</text>
+      <text x="125" y="108" class="title">Frontend</text>
+      <rect x="45" y="126" width="160" height="62" rx="6" class="screen" />
+      <circle cx="58" cy="137" r="3" class="dot-ui" />
+      <circle cx="68" cy="137" r="3" class="dot-ui" />
+      <circle cx="78" cy="137" r="3" class="dot-ui" />
+      <rect x="58" y="150" width="90" height="8" rx="4" class="bar" />
+      <rect x="58" y="166" width="130" height="8" rx="4" class="bar" />
+      <text x="125" y="218" class="note">✨ made with Generative AI</text>
+    </g>
+
+    <!-- 2. Cloud / Backend -->
+    <g class="node stream">
+      <rect x="320" y="20" width="260" height="240" rx="16" />
+      <text x="450" y="56" class="kicker">STREAM</text>
+      <text x="450" y="86" class="title">☁️ Cloud · Backend</text>
+      <g class="feature">
+        <rect x="345" y="104" width="210" height="28" rx="8" /><text x="450" y="123">REST API · validation</text>
+      </g>
+      <g class="feature">
+        <rect x="345" y="140" width="210" height="28" rx="8" /><text x="450" y="159">Rate limiting · security</text>
+      </g>
+      <g class="feature highlight">
+        <rect x="345" y="176" width="210" height="28" rx="8" /><text x="450" y="195">📈 Logs &amp; metrics</text>
+      </g>
+      <g class="feature">
+        <rect x="345" y="212" width="210" height="28" rx="8" /><text x="450" y="231">Autoscaling containers</text>
+      </g>
+    </g>
+
+    <!-- 3. Database (generic) -->
+    <g class="node db">
+      <path d="M670 80 a95 22 0 0 1 190 0 v140 a95 22 0 0 1 -190 0 z" />
+      <ellipse cx="765" cy="80" rx="95" ry="22" class="top" />
+      <text x="765" y="140" class="title">Database</text>
+      <text x="765" y="166" class="note">scalable storage</text>
+      <text x="765" y="186" class="note">every event kept</text>
+    </g>
+
+    <!-- Requests: frontend → backend → database -->
+    <path id="req1" d="M240 120 H318" class="link" marker-end="url(#arrow)" />
+    <path id="req2" d="M580 120 H668" class="link" marker-end="url(#arrow)" />
+    <text x="279" y="108" class="label">send</text>
+    <text x="624" y="108" class="label">write</text>
+
+    <!-- Responses: live results back -->
+    <path id="res2" d="M668 180 H582" class="link back" marker-end="url(#arrow)" />
+    <path id="res1" d="M318 180 H242" class="link back" marker-end="url(#arrow)" />
+    <text x="279" y="200" class="label">live results</text>
+    <text x="624" y="200" class="label">read</text>
+
+    <!-- Moving data packets (hidden when the user prefers reduced motion) -->
+    <g class="packets">
+      <circle r="5" class="packet out"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#req1" /></animateMotion></circle>
+      <circle r="5" class="packet out"><animateMotion dur="1.6s" begin="0.8s" repeatCount="indefinite"><mpath href="#req2" /></animateMotion></circle>
+      <circle r="4" class="packet in"><animateMotion dur="1.6s" begin="0.4s" repeatCount="indefinite"><mpath href="#res2" /></animateMotion></circle>
+      <circle r="4" class="packet in"><animateMotion dur="1.6s" begin="1.2s" repeatCount="indefinite"><mpath href="#res1" /></animateMotion></circle>
+    </g>
+  </svg>
+  <figcaption>
+    The <strong>frontend</strong> sends data to the <strong>cloud backend</strong>, which validates it and records
+    <strong>logs and metrics</strong>, then writes it to the <strong>database</strong>. Results come back live.
+  </figcaption>
+</figure>

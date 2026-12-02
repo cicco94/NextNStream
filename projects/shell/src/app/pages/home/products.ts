@@ -34,7 +34,7 @@ export const SCORE_MANAGER: Product = {
     'Built-in rate limiting: 1 leaderboard request every 10 s per caller',
     'Public REST API documented with OpenAPI / Swagger',
   ],
-  flow: ['Angular micro-frontend', 'Spring Boot on Google Cloud Run', 'MongoDB Atlas'],
+  flow: ['Angular micro-frontend', 'Spring Boot on Google Cloud Run (logs & metrics)', 'Cloud database'],
   stack: [
     {
       kind: 'next',
@@ -47,7 +47,7 @@ export const SCORE_MANAGER: Product = {
       items: [
         'Java 27',
         'Spring Boot 4.2',
-        'Spring Data MongoDB',
+        'Spring Data',
         'Spring AOP',
         'Bean Validation',
         'MapStruct',
@@ -60,7 +60,7 @@ export const SCORE_MANAGER: Product = {
     {
       kind: 'cloud',
       title: 'Cloud & data',
-      items: ['Google Cloud Run', 'MongoDB Atlas (NoSQL)', 'Docker', 'GitHub Actions CI'],
+      items: ['Google Cloud Run', 'Cloud Logging & Monitoring', 'Scalable cloud database', 'Docker', 'GitHub Actions CI'],
     },
   ],
   link: '/score-manager',
