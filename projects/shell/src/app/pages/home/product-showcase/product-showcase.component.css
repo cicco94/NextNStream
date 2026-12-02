@@ -1,0 +1,77 @@
+.showcase {
+  padding: 24px;
+  border-radius: 14px;
+  background: var(--nns-surface);
+  border: 1px solid var(--nns-border);
+}
+header { display: flex; align-items: center; gap: 14px; }
+.icon { font-size: 36px; }
+h3 { margin: 0; font-size: 22px; }
+.tagline { margin: 2px 0 0; color: var(--nns-muted); }
+h4 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--nns-muted);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin: 16px 0;
+}
+.body p { margin: 0 0 10px; line-height: 1.5; }
+.features { margin: 0; padding-left: 18px; line-height: 1.7; }
+
+.flow { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.flow li {
+  position: relative;
+  margin-bottom: 18px;
+  padding: 10px 12px 10px 40px;
+  border-radius: 10px;
+  background: var(--nns-bg);
+  counter-increment: step;
+}
+.flow li::before {
+  content: counter(step);
+  position: absolute;
+  left: 10px;
+  top: 9px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: #fff;
+  background: #0891b2;
+}
+.flow li:not(:last-child)::after {
+  content: '↓';
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  color: var(--nns-muted);
+}
+
+.stack { display: grid; gap: 12px; }
+.group { padding: 12px 14px; border-radius: 10px; border-left: 4px solid var(--accent); background: var(--nns-bg); }
+.group.next { --accent: var(--nns-primary); }
+.group.stream { --accent: #0891b2; }
+.group.cloud { --accent: #f59e0b; }
+.group h4 { color: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  background: var(--nns-surface);
+  border: 1px solid var(--nns-border);
+}
+
+footer { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+footer a { padding: 9px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+.primary { color: #fff; background: var(--nns-primary); }
+.secondary { color: var(--nns-primary); border: 1px solid var(--nns-primary); }

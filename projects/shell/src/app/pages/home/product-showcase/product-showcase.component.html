@@ -1,0 +1,50 @@
+@let p = product();
+<article class="showcase">
+  <header>
+    <span class="icon">{{ p.icon }}</span>
+    <div>
+      <h3>{{ p.name }}</h3>
+      <p class="tagline">{{ p.tagline }}</p>
+    </div>
+  </header>
+
+  <div class="body">
+    <div>
+      <p>{{ p.description }}</p>
+      <ul class="features">
+        @for (feature of p.features; track feature) {
+          <li>{{ feature }}</li>
+        }
+      </ul>
+    </div>
+
+    <div>
+      <h4>How the data flows</h4>
+      <ol class="flow">
+        @for (step of p.flow; track step) {
+          <li>{{ step }}</li>
+        }
+      </ol>
+    </div>
+  </div>
+
+  <div class="stack">
+    @for (group of p.stack; track group.kind) {
+      <div class="group" [class]="group.kind">
+        <h4>{{ group.title }}</h4>
+        <div class="chips">
+          @for (item of group.items; track item) {
+            <span class="chip">{{ item }}</span>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <footer>
+    <a class="primary" [routerLink]="p.link">Open {{ p.name }} →</a>
+    @if (p.apiDocs) {
+      <a class="secondary" [href]="p.apiDocs" target="_blank" rel="noopener">API docs (Swagger)</a>
+    }
+  </footer>
+</article>
