@@ -7,6 +7,17 @@ map $http_x_forwarded_proto $public_scheme {
     ""      $scheme;
 }
 
+# Behind a proxy use the domain the user typed, not the run.app one:
+# Firebase Hosting sends it in X-Fh-Requested-Host, other proxies in X-Forwarded-Host.
+map $http_x_forwarded_host $forwarded_host {
+    default $http_x_forwarded_host;
+    ""      $http_host;
+}
+map $http_x_fh_requested_host $public_host {
+    default $http_x_fh_requested_host;
+    ""      $forwarded_host;
+}
+
 server {
     listen ${PORT};
     listen [::]:${PORT};
@@ -25,11 +36,15 @@ server {
     location = /federation.manifest.json {
         default_type application/json;
         add_header Cache-Control "no-cache" always;
-        return 200 '{"score-manager": "$public_scheme://$http_host/mfe/score-manager/remoteEntry.json"}';
+        return 200 '{"score-manager": "$public_scheme://$public_host/mfe/score-manager/remoteEntry.json"}';
     }
 
     # Angular bundles with a content hash in the name (e.g. main-AB12CD34.js) never change: cache 1 year
+    # The files are public: allow loading them from any of the site's addresses
+    # (e.g. nextnstream.web.app and the run.app URL), as micro-frontends need CORS across domains.
+    # add_header is not inherited by a location that has its own add_header, hence the repetition.
     location ~* "-[A-Z0-9]{8}\.(js|css)$" {
+        add_header Access-Control-Allow-Origin "*" always;
         add_header Cache-Control "public, max-age=31536000, immutable" always;
         try_files $uri =404;
     }
@@ -37,6 +52,7 @@ server {
     # Any other file (remoteEntry.json, shared bundles, images...): always revalidate,
     # so a new deployment is picked up immediately. Missing files → 404, not index.html.
     location ~* \.[a-z0-9]+$ {
+        add_header Access-Control-Allow-Origin "*" always;
         add_header Cache-Control "no-cache" always;
         try_files $uri =404;
     }

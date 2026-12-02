@@ -10,7 +10,8 @@
     "test": "ng test score-manager --watch=false && ng test shell --watch=false",
     "serve:dist": "node tools/serve-dist.mjs",
     "docker:up": "docker compose up --build -d",
-    "docker:down": "docker compose down"
+    "docker:down": "docker compose down",
+    "deploy:firebase": "firebase deploy --only hosting"
   },
   "dependencies": {
     "@angular/common": "~22.3.0",

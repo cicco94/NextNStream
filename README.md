@@ -11,6 +11,7 @@ by [Native Federation](https://www.npmjs.com/package/@angular-architects/native-
 | `projects/score-manager` | **Remote** (micro-frontend): the Score Manager product | http://localhost:4201 |
 
 The shell shows score-manager inside its layout at `/score-manager`.
+**Live:** https://nextnstream.web.app
 score-manager calls the Spring Boot backend from `../score-manager`, deployed on Google Cloud Run
 (https://score-manager-791045478622.europe-west1.run.app).
 
@@ -18,14 +19,15 @@ score-manager calls the Spring Boot backend from `../score-manager`, deployed on
 
 | What | Link | Notes |
 |---|---|---|
-| **NextNStream frontend** (live) | [nextnstream-frontend-791045478622.europe-west1.run.app](https://nextnstream-frontend-791045478622.europe-west1.run.app) | Home of NextNStream |
-| Score Manager page | [nextnstream-frontend-791045478622.europe-west1.run.app/score-manager](https://nextnstream-frontend-791045478622.europe-west1.run.app/score-manager) | The product, inside the layout |
-| **Score Manager API** (live) | [score-manager-791045478622.europe-west1.run.app](https://score-manager-791045478622.europe-west1.run.app) | Base URL of the REST API |
+| **NextNStream** (live) | [nextnstream.web.app](https://nextnstream.web.app) | Home of NextNStream, served through Firebase Hosting |
+| Score Manager page | [nextnstream.web.app/score-manager](https://nextnstream.web.app/score-manager) | The product, inside the layout |
+| Frontend on Cloud Run (direct) | [nextnstream-frontend-…run.app](https://nextnstream-frontend-791045478622.europe-west1.run.app) | Same site, original Cloud Run address |
+| **Score Manager API** (live) | [score-manager-…run.app](https://score-manager-791045478622.europe-west1.run.app) | Base URL of the REST API |
 | Swagger UI | […/swagger-ui.html](https://score-manager-791045478622.europe-west1.run.app/swagger-ui.html) | Try `GET /scores` and `POST /scores` from the browser |
 | OpenAPI spec (JSON) | […/v3/api-docs](https://score-manager-791045478622.europe-west1.run.app/v3/api-docs) | Machine-readable API description |
 | Frontend source code | [github.com/cicco94/NextNStream](https://github.com/cicco94/NextNStream) | This repository |
 | Backend source code | [github.com/cicco94/score-manager](https://github.com/cicco94/score-manager) | Java 27 + Spring Boot 4.2 |
-| Docker images | [d8rcicco94/nextnstream-frontend](https://hub.docker.com/r/d8rcicco94/nextnstream-frontend) · [d8rcicco94/score-manager](https://hub.docker.com/r/d8rcicco94/score-manager) | Frontend · backend |
+| Docker images | [d8rcicco94/nextnstream-frontend](https://hub.docker.com/r/d8rcicco94/nextnstream-frontend) · [d8rcicco94/score-manager](https://hub.docker.com/r/d8rcicco94/score-manager) | Public copies; Cloud Run deploys from Google Artifact Registry |
 
 ### How the frontend calls the backend
 
@@ -35,10 +37,11 @@ deployed on Google Cloud Run. There is **one backend URL for every environment**
 
 ```
 browser
-  │  1. opens the site
+  │  1. opens https://nextnstream.web.app
   ▼
-https://nextnstream-frontend-791045478622.europe-west1.run.app
-  │     frontend on Cloud Run (nginx + Angular)
+Firebase Hosting          free address + HTTPS, forwards every request to Cloud Run
+  ▼
+Cloud Run: nextnstream-frontend   (nginx + Angular shell + score-manager micro-frontend)
   │  2. the page calls the API directly from the browser
   ▼
 https://score-manager-791045478622.europe-west1.run.app/scores
@@ -340,6 +343,28 @@ docker run --rm -p 4200:8080 nextnstream-frontend
   - caches hashed bundles for 1 year, and always revalidates `index.html`, `remoteEntry.json` and the manifest,
     so a new deployment is visible immediately
 
+### Deploy from your PC with one command: `deploy.ps1`
+
+```powershell
+.\deploy.ps1
+```
+
+The script always uses **the code in this folder** (committed or not, no `git push` needed) and:
+
+1. builds the image and tags it twice: `europe-west1-docker.pkg.dev/score-manager-516407/nextnstream/nextnstream-frontend:latest`
+   (Google **Artifact Registry**, created automatically the first time) and `d8rcicco94/nextnstream-frontend:latest` (Docker Hub)
+2. **checks the image** in a test container on http://localhost:4399 (CORS headers and federation manifest)
+   and stops if something is wrong, before publishing anything
+3. pushes it to both registries
+4. deploys the **Artifact Registry** image on Cloud Run and checks that the new revision runs exactly the image
+   just pushed. Cloud Run does not deploy from Docker Hub directly: it reads Docker Hub through Google's mirror
+   (`mirror.gcr.io`), which may not have a freshly pushed image yet (*Image ... not found*)
+
+Requirements, once: Docker Desktop running and `docker login` (Docker Hub); the Google Cloud CLI installed
+(`winget install --id Google.CloudSDK -e`, then reopen the terminal) and `gcloud init` with the project
+`score-manager-516407`. The script stops immediately if `docker`, `gcloud` or `curl.exe` is missing.
+The manual steps below do the same thing one by one.
+
 ### Publish the image on Docker Hub
 
 The image is published as [`d8rcicco94/nextnstream-frontend`](https://hub.docker.com/r/d8rcicco94/nextnstream-frontend)
@@ -385,6 +410,10 @@ gcloud run deploy nextnstream-frontend --image docker.io/d8rcicco94/nextnstream-
 
 To release a new version: build and push the image again, then run the same command.
 
+> ⚠️ Cloud Run reads Docker Hub images through Google's mirror (`mirror.gcr.io`): right after a push it may answer
+> *Image ... not found* or still use the previous `latest`. For a reliable deploy use `deploy.ps1`, which deploys
+> from Google Artifact Registry instead.
+
 **B. From the source code**, from this folder (Cloud Build builds the `Dockerfile` for you):
 
 ```bash
@@ -402,6 +431,46 @@ gcloud run services update score-manager --region europe-west1 \
 ```
 
 The backend must be a version that includes `CorsConfig` (see `score-manager/docs/configuration.md`).
+
+### A nice address: `https://nextnstream.web.app` (Firebase Hosting)
+
+The site is published at **https://nextnstream.web.app** (also https://nextnstream.firebaseapp.com) instead of the long
+Cloud Run address `https://nextnstream-frontend-791045478622.europe-west1.run.app`.
+
+**What Firebase is, in short.** Firebase is a Google platform with many services for apps (databases, login,
+notifications, hosting...). NextNStream uses **only one: Firebase Hosting**, as a front door with a nice name:
+
+```
+user ──► nextnstream.web.app (Firebase Hosting) ──► Cloud Run: nextnstream-frontend (nginx + Angular)
+```
+
+- **What it gives, for free:** the `nextnstream.web.app` address, HTTPS with a certificate managed by Google, a CDN,
+  and later the option to connect a custom domain (e.g. `nextnstream.com`) with a free certificate.
+- **What it does NOT do:** it doesn't run any code and doesn't store the site. Every request is forwarded to the
+  Cloud Run service, so `firebase/public/` is intentionally empty (an `index.html` there would be served instead of the app).
+- **New versions:** nothing to do on Firebase. Deploy the frontend on Cloud Run as usual (`.\deploy.ps1`) and
+  Firebase forwards to the new version immediately.
+
+**What we set up**
+
+| Where | What |
+|---|---|
+| `firebase.json` | Rewrite of every path (`**`) to the Cloud Run service `nextnstream-frontend` in `europe-west1`; site `nextnstream` |
+| `.firebaserc` | Google Cloud project `score-manager-516407` (Firebase was enabled on the same project) |
+| `firebase/public/` | Empty on purpose: nothing is uploaded to Firebase |
+| `package.json` | `npm run deploy:firebase` (= `firebase deploy --only hosting`), needed only when `firebase.json` changes |
+| `docker/nginx.conf.template` | Behind Firebase, Cloud Run receives the request with its own `run.app` host. Firebase passes the original domain in the `X-Fh-Requested-Host` header: nginx uses it to build `federation.manifest.json`, so the micro-frontends are loaded from `nextnstream.web.app` too. The files also have CORS headers, so loading them from the other address works as well |
+| Backend `score-manager.cors.allowed-origins` | `https://nextnstream.web.app` and `https://nextnstream.firebaseapp.com` added: for the browser they are new sites, and without them the API calls would be blocked |
+
+**How it was created** (once, PowerShell, from this folder):
+
+```powershell
+npm install -g firebase-tools                         # Firebase CLI
+firebase login                                        # sign in with the Google account
+firebase projects:addfirebase score-manager-516407    # enable Firebase on the Google Cloud project
+firebase hosting:sites:create nextnstream             # reserve nextnstream.web.app
+npm run deploy:firebase                               # publish firebase.json
+```
 
 ---
 
@@ -457,6 +526,7 @@ npm install
 nextnstream-frontend/
 ├── angular.json                 both projects + their build/serve/test targets
 ├── Dockerfile                   one image with the whole frontend (nginx)
+├── deploy.ps1                   build + check + push + deploy on Cloud Run from your PC
 ├── compose.yaml                 docker compose up --build → http://localhost:4200
 ├── docker/nginx.conf.template   nginx config of the image
 ├── .github/workflows/tests.yml  CI: tests + build on every push and pull request
