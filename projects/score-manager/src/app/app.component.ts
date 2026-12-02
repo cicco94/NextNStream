@@ -6,7 +6,6 @@ import { RouterOutlet } from '@angular/router';
   selector: 'sm-root',
   imports: [RouterOutlet],
   template: `
-    <div class="dev-banner">score-manager · standalone dev mode (open the shell on :4200 to see it in the layout)</div>
     <div class="page"><router-outlet /></div>
   `,
   styles: `

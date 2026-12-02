@@ -92,8 +92,7 @@
         "serve-original": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "port": 4200,
-            "proxyConfig": "projects/shell/proxy.conf.json"
+            "port": 4200
           },
           "configurations": {
             "production": {
@@ -200,8 +199,7 @@
         "serve-original": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "port": 4201,
-            "proxyConfig": "projects/score-manager/proxy.conf.json"
+            "port": 4201
           },
           "configurations": {
             "production": {

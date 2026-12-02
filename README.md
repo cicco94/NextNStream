@@ -11,7 +11,8 @@ by [Native Federation](https://www.npmjs.com/package/@angular-architects/native-
 | `projects/score-manager` | **Remote** (micro-frontend): the Score Manager product | http://localhost:4201 |
 
 The shell shows score-manager inside its layout at `/score-manager`.
-score-manager calls the Spring Boot backend in `../score-manager` (port 8080).
+score-manager calls the Spring Boot backend from `../score-manager`, deployed on Google Cloud Run
+(https://score-manager-791045478622.europe-west1.run.app).
 
 ```
 ┌──────────────── shell (4200) ────────────────┐
@@ -19,7 +20,7 @@ score-manager calls the Spring Boot backend in `../score-manager` (port 8080).
 ├──────────┬───────────────────────────────────┤
 │ left     │  <router-outlet>                  │
 │ menu     │   ┌── score-manager (4201) ────┐  │
-│          │   │ leaderboard │ submit score │  │──► /api/scores ──► Spring :8080
+│          │   │ leaderboard │ submit score │  │──► https://…run.app/scores (Cloud Run)
 │          │   └────────────────────────────┘  │
 ├──────────┴───────────────────────────────────┤
 │ footer                                       │
@@ -91,26 +92,10 @@ npm start     # starts both apps
 Open **http://localhost:4200**. You should see the NextNStream layout. Click **Score Manager**
 in the left menu to load the micro-frontend inside it.
 
-### 1.6 (Optional) Start the backend
+### 1.6 Backend
 
-For real leaderboard data, start the Spring Boot backend on port 8080 in another terminal:
-
-```powershell
-cd C:\Users\cicco\Projects\score-manager
-.\mvnw spring-boot:run
-```
-
-Without the backend, the frontend still works: the Score Manager page shows
-*"backend is not reachable"* when you search or submit.
-
-### 1.7 (Recommended) Install the Chrome debugging extensions
-
-Install these two extensions from the Chrome Web Store, once:
-
-- [Angular DevTools](https://chromewebstore.google.com/detail/angular-devtools/ienfalfjdbdpebioblfackkekamfmbnh)
-- **Native Federation DevTools** (search for it by name in the Chrome Web Store)
-
-How to use them is explained in [9. Debugging in Chrome](#9-debugging-in-chrome).
+Nothing to do: the frontend always uses the backend deployed on Cloud Run (https://score-manager-791045478622.europe-west1.run.app).
+See [Which backend is used](#which-backend-is-used).
 
 ---
 
@@ -140,6 +125,34 @@ Code changes reload automatically in the browser, in both apps.
 | `npm run build` | Production build of both apps into `dist/` |
 | `npm run serve:dist` | Serves the production build (after `npm run build`) on :4200 and :4201 |
 
+### Which backend is used
+
+The browser calls the backend on Cloud Run **directly**, with the **same URL in every environment**
+(`npm start`, `serve:dist`, production):
+
+```
+browser (any frontend origin) ──► https://score-manager-791045478622.europe-west1.run.app/scores
+```
+
+The URL is in one place: `SCORE_API_BASE_URL` in `projects/score-manager/src/app/score.service.ts`.
+
+Because the page (e.g. `http://localhost:4200`) and the backend are on different domains, the browser
+applies **CORS**: the backend must list the frontend's origin in its configuration, otherwise you get
+*"blocked by CORS policy: No 'Access-Control-Allow-Origin' header"*.
+
+The allowed origins are set in the backend (`../score-manager`), property `score-manager.cors.allowed-origins`
+(see its `docs/configuration.md`):
+
+- default: `http://localhost:4200,http://localhost:4201` (development and `serve:dist`)
+- on Cloud Run, add the production domain with the `SCORE_MANAGER_CORS_ALLOWED_ORIGINS` environment variable:
+
+```bash
+gcloud run services update score-manager --region europe-west1 \
+  --update-env-vars "^;^SCORE_MANAGER_CORS_ALLOWED_ORIGINS=http://localhost:4200,http://localhost:4201,https://www.nextnstream.com"
+```
+
+> If you serve the frontend on another port or domain, add it to that list, or the calls will be blocked.
+
 ---
 
 ## 3. Test
@@ -158,7 +171,7 @@ npm test
 
 **Manual end-to-end check:**
 
-1. Start the backend (1.6) and `npm start`.
+1. `npm start` (the backend on Cloud Run is used by default).
 2. Go to http://localhost:4200/score-manager.
 3. Submit a score (game 1, your username, 100): you get *"Score saved (id …)"*.
 4. In Leaderboard, search game 1 + your username: your row is highlighted.
@@ -181,6 +194,7 @@ For production:
 
 1. Deploy score-manager somewhere, e.g. `https://score-manager.nextnstream.com`.
    Its web server must send CORS headers allowing the shell's domain.
+   Also add the shell's domain to the **backend's** allowed origins ([Which backend is used](#which-backend-is-used)).
 2. Put its URL in `projects/shell/public/federation.manifest.json`
    (in the deployed shell it's `federation.manifest.json` next to `index.html`):
    ```json
@@ -188,15 +202,14 @@ For production:
    ```
    The shell reads this file at runtime, so you can change it **without rebuilding** the shell.
 3. Deploy the shell with SPA fallback (all unknown URLs → `index.html`).
-4. On the shell's web server, route `/api/*` to the backend (removing the `/api` prefix),
-   the same thing `proxy.conf.json` does in development.
+4. Nothing to configure for the API: the browser calls the backend on Cloud Run directly.
 
 ### Run the production build locally
 
 `npm run build` only creates static files (HTML, JS, CSS) in `dist/`: something has to serve them.
 `ng serve` / `npm start` can't do it, because they always compile the source code and never use `dist/`.
-A plain static file server shows the pages, but can't forward `/api` to the backend.
-That's why the project has its own small server script.
+A plain static file server works only if it sends CORS headers for score-manager and serves
+`index.html` for page URLs: the project has a small server script that does both.
 
 ```powershell
 npm run build          # builds both apps into dist/
@@ -213,13 +226,12 @@ behaves like the production servers should:
 
 - **score-manager** (:4201) is served with CORS headers, so the shell can load it
 - **shell** (:4200) sends `index.html` for unknown URLs, so reloading `/score-manager` works
-- `/api/...` is forwarded to the backend on http://localhost:8080 (like `proxy.conf.json` in dev).
-  Another backend: `$env:BACKEND_URL="http://other-host:8080"; npm run serve:dist`
+- the API is called directly on Cloud Run, like in development
 
 The built shell still loads score-manager from `http://localhost:4201` (from `federation.manifest.json`),
 so this works on your PC only. For a real server, see the production steps above.
 
-Without the backend running, the pages work but the Score Manager shows *"backend is not reachable"*.
+If the backend is down, the pages still work but the Score Manager shows *"backend is not reachable"*.
 
 ---
 
@@ -232,7 +244,8 @@ Without the backend running, the pages work but the Score Manager shows *"backen
 | `EEXIST ... AppData\Roaming\npm\npx.ps1` when updating npm | Old global npm left over. Run the two commands below, reopen PowerShell, retry |
 | `EPERM` / access denied on `npm install -g` | Run that one command in a PowerShell opened as Administrator |
 | Score Manager page says *"score-manager is not available"* | The remote isn't running: use `npm start` (both) or `npm run start:score-manager` |
-| *"backend is not reachable"* | Start the Spring backend on port 8080 (1.6) |
+| *"backend is not reachable"* | Check the Cloud Run service is up: open https://score-manager-791045478622.europe-west1.run.app/swagger-ui.html |
+| *"blocked by CORS policy: No 'Access-Control-Allow-Origin' header"* on `…run.app/scores` | The page's origin (e.g. `http://localhost:4200`) is not in the backend's allowed origins, or the deployed backend doesn't have the CORS configuration yet ([Which backend is used](#which-backend-is-used)) |
 | *"once every 10 seconds"* | Backend rate limit on the leaderboard. Wait 10 s |
 | Port 4200/4201 already in use / `EADDRINUSE` | `npm start` or `npm run serve:dist` is still running in another terminal: close it (Ctrl + C) or end the `node` process in Task Manager |
 | `serve:dist` shows *Not found* or a blank page | Run `npm run build` first: `dist/shell/browser` and `dist/score-manager/browser` must exist |
@@ -276,7 +289,6 @@ nextnstream-frontend/
 └── projects/
     ├── shell/
     │   ├── federation.config.mjs    host config (shares Angular)
-    │   ├── proxy.conf.json          /api → http://localhost:8080 (dev only)
     │   ├── public/federation.manifest.json   where the remotes are
     │   └── src/
     │       ├── main.ts / bootstrap.ts   initFederation → bootstrap(nf)
@@ -289,7 +301,6 @@ nextnstream-frontend/
     │           └── pages/               home, "remote not available"
     └── score-manager/
         ├── federation.config.mjs    exposes ./routes
-        ├── proxy.conf.json
         └── src/
             ├── main.ts / bootstrap.ts   used only when it runs alone on :4201
             └── app/
@@ -297,7 +308,7 @@ nextnstream-frontend/
                 ├── score-manager.component.ts  the page
                 ├── leaderboard/             GET /scores
                 ├── submit-score/            POST /scores
-                └── score.service.ts         HTTP calls + error messages
+                └── score.service.ts         HTTP calls (backend URL) + error messages
 ```
 
 ### Things to remember

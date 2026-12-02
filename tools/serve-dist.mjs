@@ -1,14 +1,13 @@
 // Serves the PRODUCTION build locally, like a real web server would:
 //   - score-manager  → http://localhost:4201  (with CORS, so the shell can load it)
-//   - shell          → http://localhost:4200  (SPA fallback + /api proxied to the backend)
+//   - shell          → http://localhost:4200  (SPA fallback)
+// The backend is called directly by the browser (Cloud Run), so no API proxy is needed.
 // Uses only Node's built-in modules: no extra dependency needed.
 //
 // Usage: npm run build && npm run serve:dist
-import { createServer, request } from 'node:http';
+import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
-
-const BACKEND = process.env.BACKEND_URL ?? 'http://localhost:8080';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -24,25 +23,10 @@ const TYPES = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-/** Forwards /api/... to the backend, removing the /api prefix (same as proxy.conf.json in dev). */
-function proxyToBackend(req, res) {
-  const target = new URL(req.url.replace(/^\/api/, '') || '/', BACKEND);
-  const upstream = request(target, { method: req.method, headers: { ...req.headers, host: target.host } }, (r) => {
-    res.writeHead(r.statusCode ?? 502, r.headers);
-    r.pipe(res);
-  });
-  upstream.on('error', () => {
-    res.writeHead(502, { 'content-type': 'text/plain' });
-    res.end(`Backend not reachable at ${BACKEND}`);
-  });
-  req.pipe(upstream);
-}
-
-function staticServer({ name, dir, port, cors = false, spa = false, api = false }) {
+function staticServer({ name, dir, port, cors = false, spa = false }) {
   const root = resolve(dir);
 
   createServer(async (req, res) => {
-    if (api && req.url.startsWith('/api/')) return proxyToBackend(req, res);
     if (cors) {
       res.setHeader('Access-Control-Allow-Origin', '*');
       if (req.method === 'OPTIONS') return res.writeHead(204).end();
@@ -70,5 +54,5 @@ function staticServer({ name, dir, port, cors = false, spa = false, api = false 
 }
 
 staticServer({ name: 'score-manager', dir: 'dist/score-manager/browser', port: 4201, cors: true });
-staticServer({ name: 'shell', dir: 'dist/shell/browser', port: 4200, spa: true, api: true });
-console.log(`/api → ${BACKEND}   (Ctrl + C to stop)`);
+staticServer({ name: 'shell', dir: 'dist/shell/browser', port: 4200, spa: true });
+console.log('Ctrl + C to stop');
