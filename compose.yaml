@@ -1,0 +1,10 @@
+# Runs the NextNStream frontend in Docker:
+#   docker compose up --build -d      → http://localhost:4200
+# The backend is the one already deployed on Google Cloud Run.
+services:
+  frontend:
+    build: .
+    image: nextnstream-frontend
+    ports:
+      - "4200:8080"
+    restart: unless-stopped

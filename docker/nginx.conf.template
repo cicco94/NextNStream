@@ -1,0 +1,49 @@
+# NextNStream frontend: the shell at "/" and the micro-frontends under "/mfe/<name>/".
+# ${PORT} is replaced at container startup; nginx variables ($host, $uri, ...) are left as they are.
+
+# Behind Cloud Run's load balancer the request arrives as http: use the original protocol
+map $http_x_forwarded_proto $public_scheme {
+    default $http_x_forwarded_proto;
+    ""      $scheme;
+}
+
+server {
+    listen ${PORT};
+    listen [::]:${PORT};
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    gzip on;
+    gzip_types text/css application/javascript text/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    # Where the shell finds its micro-frontends. Generated on every request from the address the
+    # site was opened with, so the same image works on localhost, on Cloud Run and on any domain.
+    # To add a product: add  "<name>": "...mfe/<name>/remoteEntry.json"  here and copy it in the Dockerfile.
+    location = /federation.manifest.json {
+        default_type application/json;
+        add_header Cache-Control "no-cache" always;
+        return 200 '{"score-manager": "$public_scheme://$http_host/mfe/score-manager/remoteEntry.json"}';
+    }
+
+    # Angular bundles with a content hash in the name (e.g. main-AB12CD34.js) never change: cache 1 year
+    location ~* "-[A-Z0-9]{8}\.(js|css)$" {
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        try_files $uri =404;
+    }
+
+    # Any other file (remoteEntry.json, shared bundles, images...): always revalidate,
+    # so a new deployment is picked up immediately. Missing files → 404, not index.html.
+    location ~* \.[a-z0-9]+$ {
+        add_header Cache-Control "no-cache" always;
+        try_files $uri =404;
+    }
+
+    # Page URLs (e.g. /score-manager): let Angular's router handle them
+    location / {
+        add_header Cache-Control "no-cache" always;
+        try_files $uri $uri/ /index.html;
+    }
+}

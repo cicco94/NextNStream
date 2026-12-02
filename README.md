@@ -14,6 +14,48 @@ The shell shows score-manager inside its layout at `/score-manager`.
 score-manager calls the Spring Boot backend from `../score-manager`, deployed on Google Cloud Run
 (https://score-manager-791045478622.europe-west1.run.app).
 
+## Live demo and links
+
+| What | Link | Notes |
+|---|---|---|
+| **NextNStream frontend** (live) | [nextnstream-frontend-791045478622.europe-west1.run.app](https://nextnstream-frontend-791045478622.europe-west1.run.app) | Home of NextNStream |
+| Score Manager page | [nextnstream-frontend-791045478622.europe-west1.run.app/score-manager](https://nextnstream-frontend-791045478622.europe-west1.run.app/score-manager) | The product, inside the layout |
+| **Score Manager API** (live) | [score-manager-791045478622.europe-west1.run.app](https://score-manager-791045478622.europe-west1.run.app) | Base URL of the REST API |
+| Swagger UI | […/swagger-ui.html](https://score-manager-791045478622.europe-west1.run.app/swagger-ui.html) | Try `GET /scores` and `POST /scores` from the browser |
+| OpenAPI spec (JSON) | […/v3/api-docs](https://score-manager-791045478622.europe-west1.run.app/v3/api-docs) | Machine-readable API description |
+| Frontend source code | [github.com/cicco94/NextNStream](https://github.com/cicco94/NextNStream) | This repository |
+| Backend source code | [github.com/cicco94/score-manager](https://github.com/cicco94/score-manager) | Java 27 + Spring Boot 4.2 |
+| Docker images | [d8rcicco94/nextnstream-frontend](https://hub.docker.com/r/d8rcicco94/nextnstream-frontend) · [d8rcicco94/score-manager](https://hub.docker.com/r/d8rcicco94/score-manager) | Frontend · backend |
+
+### How the frontend calls the backend
+
+The frontend uses the **Score Manager** backend ([github.com/cicco94/score-manager](https://github.com/cicco94/score-manager)),
+deployed on Google Cloud Run. There is **one backend URL for every environment** (local, Docker, Cloud Run):
+`SCORE_API_BASE_URL` in `projects/score-manager/src/app/score.service.ts`.
+
+```
+browser
+  │  1. opens the site
+  ▼
+https://nextnstream-frontend-791045478622.europe-west1.run.app
+  │     frontend on Cloud Run (nginx + Angular)
+  │  2. the page calls the API directly from the browser
+  ▼
+https://score-manager-791045478622.europe-west1.run.app/scores
+  │     backend on Cloud Run (Spring Boot)
+  │  3. reads / writes
+  ▼
+database
+```
+
+- `GET /scores?gameId={id}&username={name}` loads the leaderboard (top 10 + the player's personal best);
+  the backend allows **one call every 10 seconds** per caller.
+- `POST /scores` with `{ "gameId", "username", "score" }` stores a new score.
+- The browser accepts the answers only because the backend lists the frontend's address in its CORS
+  configuration (`score-manager.cors.allowed-origins`). A new frontend address (another domain, another port)
+  must be added there, see [Which backend is used](#which-backend-is-used).
+- Full API reference: [Swagger UI](https://score-manager-791045478622.europe-west1.run.app/swagger-ui.html).
+
 ```
 ┌──────────────── shell (4200) ────────────────┐
 │ topbar                                       │
@@ -136,6 +178,7 @@ Code changes reload automatically in the browser, in both apps.
 | `npx ng test shell` | Same, for the shell |
 | `npm run build` | Production build of both apps into `dist/` |
 | `npm run serve:dist` | Serves the production build (after `npm run build`) on :4200 and :4201 |
+| `npm run docker:up` / `docker:down` | Builds and runs the whole frontend in Docker on :4200 ([Docker](#4b-docker-and-deploy-on-google-cloud)) |
 
 ### Which backend is used
 
@@ -250,6 +293,118 @@ If the backend is down, the pages still work but the Score Manager shows *"backe
 
 ---
 
+## 4b. Docker and deploy on Google Cloud
+
+The whole frontend (shell + every micro-frontend) is packaged in **one Docker image** and deployed as
+**one Cloud Run service**. The backend is not part of it: the browser calls the backend already
+deployed on Cloud Run ([Which backend is used](#which-backend-is-used)).
+
+```
+nextnstream-frontend image (nginx)
+├── /                          shell (layout + home)
+└── /mfe/score-manager/        score-manager micro-frontend
+browser ──► https://…run.app/scores   backend (separate, already online)
+```
+
+### Run it locally with Docker
+
+Requires [Docker Desktop](https://www.docker.com/products/docker-desktop/) running.
+
+```powershell
+npm run docker:up      # = docker compose up --build -d
+```
+
+Open **http://localhost:4200**. Stop it with `npm run docker:down`; see the logs with `docker compose logs -f`.
+The first build takes a few minutes (it runs `npm ci` and `ng build` inside Docker); the next ones are cached.
+Stop `npm start` / `npm run serve:dist` first: they use the same port 4200.
+
+Without Compose:
+
+```powershell
+docker build -t nextnstream-frontend .
+docker run --rm -p 4200:8080 nextnstream-frontend
+```
+
+### How the image works
+
+- **Multi-stage build** (`Dockerfile`): `node:24-slim` runs `npm ci` and `npm run build`; only the built
+  files go into `nginx:stable-alpine`, so the final image is small and has no Node.js inside.
+- **nginx** (`docker/nginx.conf.template`):
+  - listens on `$PORT` (8080 by default), the port Cloud Run gives to the container
+  - serves the shell at `/` and score-manager at `/mfe/score-manager/`: everything comes from the
+    **same address**, so loading the micro-frontend needs no CORS
+  - generates `federation.manifest.json` on every request from the address the site was opened with
+    (`http://localhost:4200/...` locally, `https://<service>.run.app/...` on Cloud Run): the **same image**
+    works everywhere, with no configuration
+  - sends `index.html` for page URLs, so reloading `/score-manager` works
+  - caches hashed bundles for 1 year, and always revalidates `index.html`, `remoteEntry.json` and the manifest,
+    so a new deployment is visible immediately
+
+### Publish the image on Docker Hub
+
+The image is published as [`d8rcicco94/nextnstream-frontend`](https://hub.docker.com/r/d8rcicco94/nextnstream-frontend)
+(same account as the backend, `d8rcicco94/score-manager`).
+
+```powershell
+docker login                                                   # once, with your Docker Hub account
+docker build -t d8rcicco94/nextnstream-frontend:latest .
+docker push d8rcicco94/nextnstream-frontend:latest
+```
+
+To keep older versions, also push a version tag, e.g. `0.1.0` (from `package.json`):
+
+```powershell
+docker tag d8rcicco94/nextnstream-frontend:latest d8rcicco94/nextnstream-frontend:0.1.0
+docker push d8rcicco94/nextnstream-frontend:0.1.0
+```
+
+Notes:
+
+- if your Docker Hub account uses two-factor authentication, `docker login` wants an **access token**
+  instead of the password (Docker Hub → Account settings → Personal access tokens)
+- the first push creates the repository as **public**; make it private in Docker Hub if needed
+
+Anyone can then run the frontend without the source code:
+
+```powershell
+docker run --rm -p 4200:8080 d8rcicco94/nextnstream-frontend
+```
+
+### Deploy on Google Cloud Run
+
+With the [gcloud CLI](https://cloud.google.com/sdk/docs/install) logged in to your project
+(`gcloud auth login`, `gcloud config set project <project-id>`), use **one** of these two ways.
+
+**A. From the Docker Hub image** (recommended: nothing is built on Google's side, Cloud Run runs exactly
+the image you pushed, see [Publish the image on Docker Hub](#publish-the-image-on-docker-hub)):
+
+```bash
+gcloud run deploy nextnstream-frontend --image docker.io/d8rcicco94/nextnstream-frontend:latest \
+  --region europe-west1 --allow-unauthenticated
+```
+
+To release a new version: build and push the image again, then run the same command.
+
+**B. From the source code**, from this folder (Cloud Build builds the `Dockerfile` for you):
+
+```bash
+gcloud run deploy nextnstream-frontend --source . --region europe-west1 --allow-unauthenticated
+```
+
+In both cases gcloud prints the URL of the site at the end,
+e.g. `https://nextnstream-frontend-<id>.europe-west1.run.app`.
+
+**Then allow that URL in the backend**, otherwise the browser blocks the calls to the API (CORS):
+
+```bash
+gcloud run services update score-manager --region europe-west1 \
+  --update-env-vars "^;^SCORE_MANAGER_CORS_ALLOWED_ORIGINS=http://localhost:4200,http://localhost:4201,https://nextnstream-frontend-<id>.europe-west1.run.app"
+```
+
+The backend must be a version that includes `CorsConfig` (see `score-manager/docs/configuration.md`).
+
+---
+
 ## 5. Troubleshooting
 
 | Problem | Fix |
@@ -262,7 +417,9 @@ If the backend is down, the pages still work but the Score Manager shows *"backe
 | *"backend is not reachable"* | Check the Cloud Run service is up: open https://score-manager-791045478622.europe-west1.run.app/swagger-ui.html |
 | *"blocked by CORS policy: No 'Access-Control-Allow-Origin' header"* on `…run.app/scores` | The page's origin (e.g. `http://localhost:4200`) is not in the backend's allowed origins, or the deployed backend doesn't have the CORS configuration yet ([Which backend is used](#which-backend-is-used)) |
 | *"once every 10 seconds"* | Backend rate limit on the leaderboard. Wait 10 s |
-| Port 4200/4201 already in use / `EADDRINUSE` | `npm start` or `npm run serve:dist` is still running in another terminal: close it (Ctrl + C) or end the `node` process in Task Manager |
+| Port 4200/4201 already in use / `EADDRINUSE` | `npm start`, `npm run serve:dist` or the Docker container is still running: close it (Ctrl + C, `npm run docker:down`) or end the `node` process in Task Manager |
+| `docker compose` fails with *cannot connect to the Docker daemon* | Start Docker Desktop and wait until it says it's running |
+| On Cloud Run the Score Manager calls fail with a CORS error | Add the frontend's Cloud Run URL to the backend's allowed origins ([Deploy on Google Cloud Run](#deploy-on-google-cloud-run)) |
 | `serve:dist` shows *Not found* or a blank page | Run `npm run build` first: `dist/shell/browser` and `dist/score-manager/browser` must exist |
 | Strange build errors after switching Node version or pulling | Delete `node_modules`, `package-lock.json` and `.angular`, then `npm install` |
 | Old federation files are used after an upgrade | Also delete `node_modules/.cache/native-federation` (the federation build cache) |
@@ -299,6 +456,9 @@ npm install
 ```
 nextnstream-frontend/
 ├── angular.json                 both projects + their build/serve/test targets
+├── Dockerfile                   one image with the whole frontend (nginx)
+├── compose.yaml                 docker compose up --build → http://localhost:4200
+├── docker/nginx.conf.template   nginx config of the image
 ├── .github/workflows/tests.yml  CI: tests + build on every push and pull request
 ├── package.json                 one set of dependencies for both apps
 ├── tools/serve-dist.mjs         serves the production build locally (npm run serve:dist)
