@@ -1,0 +1,13 @@
+{
+  "hosting": {
+    "site": "nextnstream",
+    "public": "firebase/public",
+    "ignore": ["**/.*"],
+    "rewrites": [
+      {
+        "source": "**",
+        "run": { "serviceId": "nextnstream-frontend", "region": "europe-west1" }
+      }
+    ]
+  }
+}
