@@ -26,3 +26,12 @@ th { font-size: 12px; text-transform: uppercase; color: #6b7280; }
 .num { text-align: right; }
 tr.me { background: #ede9fe; font-weight: 600; }
 .success { color: #15803d; }
+
+/* Phones: fields share the width, the button gets a full row */
+@media (max-width: 600px) {
+  .card { padding: 16px; }
+  label { flex: 1 1 120px; }
+  input { width: 100%; box-sizing: border-box; }
+  button { flex: 1 1 100%; }
+  th, td { padding: 8px 6px; }
+}

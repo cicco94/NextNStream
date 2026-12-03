@@ -18,7 +18,7 @@ h4 {
 
 .body {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 24px;
   margin: 16px 0;
 }
@@ -75,3 +75,10 @@ footer { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 footer a { padding: 9px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; }
 .primary { color: #fff; background: var(--nns-primary); }
 .secondary { color: var(--nns-primary); border: 1px solid var(--nns-primary); }
+
+@media (max-width: 768px) {
+  .showcase { padding: 16px; }
+  .icon { font-size: 30px; }
+  h3 { font-size: 20px; }
+  footer a { flex: 1 1 auto; text-align: center; }
+}

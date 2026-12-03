@@ -26,6 +26,7 @@ score-manager calls the Spring Boot backend from `../score-manager`, deployed on
 | Frontend on Cloud Run (direct) | [nextnstream-frontend-…run.app](https://nextnstream-frontend-791045478622.europe-west1.run.app) | Same site, original Cloud Run address |
 | **Score Manager API** (live) | [score-manager-…run.app](https://score-manager-791045478622.europe-west1.run.app) | Base URL of the REST API |
 | Swagger UI | […/swagger-ui.html](https://score-manager-791045478622.europe-west1.run.app/swagger-ui.html) | Try `GET /scores` and `POST /scores` from the browser |
+| Database warm-up | [`GET …/status`](https://score-manager-791045478622.europe-west1.run.app/status) | Called by the frontend at startup, returns `true`/`false` |
 | OpenAPI spec (JSON) | […/v3/api-docs](https://score-manager-791045478622.europe-west1.run.app/v3/api-docs) | Machine-readable API description |
 | Frontend source code | [github.com/cicco94/NextNStream](https://github.com/cicco94/NextNStream) | This repository |
 | Backend source code | [github.com/cicco94/score-manager](https://github.com/cicco94/score-manager) | Java 27 + Spring Boot 4.2 |
@@ -54,7 +55,7 @@ database
 ```
 
 - `GET /scores?gameId={id}&username={name}` loads the leaderboard (top 10 + the player's personal best);
-  the backend allows **one call every 10 seconds** per caller.
+  the backend allows **one call per second** per caller (also for `POST /scores` and `GET /status`).
 - `POST /scores` with `{ "gameId", "username", "score" }` stores a new score.
 - The browser accepts the answers only because the backend lists the frontend's address in its CORS
   configuration (`score-manager.cors.allowed-origins`). A new frontend address (another domain, another port)
@@ -85,6 +86,16 @@ NextNStream is made of two halves:
 - **Stream**: the cloud backend ([score-manager](https://github.com/cicco94/score-manager)), built by hand
   with Java and Spring Boot on Google Cloud Run. It validates every request, applies rate limiting,
   records **logs and metrics**, and writes every event to the **database**.
+
+**Warm-up hack.** Cloud Run and the database go to sleep when nobody uses them, so the first real request is slow.
+To hide that, the frontend calls the backend's `GET /status` (it pings the database) and ignores the answer:
+
+- when the app starts (`provideAppInitializer` in `projects/shell/src/app/app.config.ts`)
+- when the Score Manager page opens (constructor of `ScoreManagerComponent`)
+
+Both use `warmUpBackend()` (`warm-up.ts` in the shell and in score-manager). It never blocks the page, and two calls
+within 5 seconds become one (the timestamp is shared on `globalThis`), because `/status` is rate limited (1 request per second).
+The backend allows `GET /status` from the frontend's origins in its CORS configuration.
 
 ---
 
@@ -225,7 +236,8 @@ npm test
 - Unit tests use **Vitest** (Angular's default) with jsdom, so you don't need a browser.
 - Test files are next to the code: `*.spec.ts`.
 - Existing tests:
-  - `shell/src/app/app.component.spec.ts`: layout renders, menu collapses
+  - `shell/src/app/app.component.spec.ts`: layout renders, the menu starts closed and opens with ☰
+  - `shell/src/app/warm-up.spec.ts`: the warm-up calls `GET /status`, only once within 5 s, and ignores errors
   - `shell/src/app/app.routes.spec.ts`: score-manager is loaded, fallback page when it's down (with a fake federation runtime)
   - `score-manager/src/app/score.service.spec.ts`: HTTP calls to `/scores`, error messages
   - `score-manager/src/app/leaderboard/leaderboard.component.spec.ts`: table, highlight, 429 message
@@ -240,7 +252,7 @@ on every push and pull request (Node 24, Ubuntu). See the results in the reposit
 2. Go to http://localhost:4200/score-manager.
 3. Submit a score (game 1, your username, 100): you get *"Score saved (id …)"*.
 4. In Leaderboard, search game 1 + your username: your row is highlighted.
-5. Search again within 10 seconds: you get the *"once every 10 seconds"* message (backend rate limit).
+5. Click "Show" twice very quickly: the second click gets the *"wait a second and try again"* message (backend rate limit).
 
 ---
 
@@ -490,7 +502,7 @@ npm run deploy:firebase                               # publish firebase.json
 | Score Manager page says *"score-manager is not available"* | The remote isn't running: use `npm start` (both) or `npm run start:score-manager` |
 | *"backend is not reachable"* | Check the Cloud Run service is up: open https://score-manager-791045478622.europe-west1.run.app/swagger-ui.html |
 | *"blocked by CORS policy: No 'Access-Control-Allow-Origin' header"* on `…run.app/scores` | The page's origin (e.g. `http://localhost:4200`) is not in the backend's allowed origins, or the deployed backend doesn't have the CORS configuration yet ([Which backend is used](#which-backend-is-used)) |
-| *"once every 10 seconds"* | Backend rate limit on the leaderboard. Wait 10 s |
+| *"Too many requests: wait a second and try again"* | Backend rate limit: 1 request per second per caller on `/scores` and `/status`. Wait a second |
 | Port 4200/4201 already in use / `EADDRINUSE` | `npm start`, `npm run serve:dist` or the Docker container is still running: close it (Ctrl + C, `npm run docker:down`) or end the `node` process in Task Manager |
 | `docker compose` fails with *cannot connect to the Docker daemon* | Start Docker Desktop and wait until it says it's running |
 | On Cloud Run the Score Manager calls fail with a CORS error | Add the frontend's Cloud Run URL to the backend's allowed origins ([Deploy on Google Cloud Run](#deploy-on-google-cloud-run)) |
@@ -544,19 +556,21 @@ nextnstream-frontend/
     │   └── src/
     │       ├── main.ts / bootstrap.ts   initFederation → bootstrap(nf)
     │       └── app/
-    │           ├── app.component.*      the layout grid
-    │           ├── app.config.ts        providers + MODULE_LOADER token (the federation runtime)
-    │           ├── app.routes.ts        plugs score-manager in at /score-manager
+    │           ├── app.component.*      the layout grid (menu closed at startup, responsive)
+    │           ├── app.config.ts        providers + MODULE_LOADER token (the federation runtime) + warm-up at startup
+    │           ├── warm-up.ts           HACK: GET /status on the backend, to wake up the database
+    │           ├── app.routes.ts        plugs the micro-frontends in at /score-manager and /contacts
     │           ├── menu.ts              left menu entries
     │           ├── layout/              topbar, sidebar, footer
-    │           └── pages/               home, "remote not available"
+    │           └── pages/               home (pillars, flow diagram, product cards), "remote not available"
     ├── score-manager/
     │   ├── federation.config.mjs    exposes ./routes
     │   └── src/
     │       ├── main.ts / bootstrap.ts   used only when it runs alone on :4201
     │       └── app/
     │           ├── score-manager.routes.ts   PUBLIC API: the routes the shell loads
-    │           ├── score-manager.component.ts  the page
+    │           ├── score-manager.component.ts  the page (calls the warm-up when it opens)
+    │           ├── warm-up.ts               same warm-up helper as the shell
     │           ├── leaderboard/             GET /scores
     │           ├── submit-score/            POST /scores
     │           └── score.service.ts         HTTP calls (backend URL) + error messages
@@ -567,6 +581,20 @@ nextnstream-frontend/
             ├── contacts.component.*     the page: one card per contact, with a "Copy" button
             └── contacts.ts              the contact data (edit here)
 ```
+
+### Responsive layout (phones)
+
+The site looks the same on a phone as on a PC, adapted to the screen (breakpoint **768 px**, set in
+`app.component.ts` and the `@media` rules):
+
+- the left menu starts **closed (icon rail)**, on phones as on a PC; on a phone ☰ opens it **over** the page
+  with a dark backdrop, and it closes after choosing a page or tapping outside it
+- all the grids use `minmax(min(100%, …), 1fr)`, so cards never overflow narrow screens; titles scale with `clamp()`
+- the data-flow diagram switches to a **vertical** version under 600 px, readable without zooming
+- Score Manager's forms use the full width on phones; the topbar hides the user name under 480 px
+- the layout height uses `100dvh`, the real visible height on mobile browsers
+
+To try it on a PC: Chrome DevTools (F12) → device toolbar (Ctrl+Shift+M) → pick a phone.
 
 ### Things to remember
 

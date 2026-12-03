@@ -31,3 +31,8 @@ a.active {
 
 nav.collapsed a { justify-content: center; }
 .icon { font-size: 18px; }
+
+@media (max-width: 768px) {
+  nav { padding: 12px 6px; }
+  nav.collapsed a { padding: 10px 0; }
+}

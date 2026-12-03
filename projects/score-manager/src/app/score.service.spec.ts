@@ -42,7 +42,7 @@ describe('ScoreService', () => {
   });
 
   it('translates HTTP errors into readable messages', () => {
-    expect(toErrorMessage(new HttpErrorResponse({ status: 429 }))).toContain('10 seconds');
+    expect(toErrorMessage(new HttpErrorResponse({ status: 429 }))).toContain('wait a second');
     expect(toErrorMessage(new HttpErrorResponse({ status: 400 }))).toContain('Invalid input');
     expect(toErrorMessage(new HttpErrorResponse({ status: 0 }))).toContain('not reachable');
   });

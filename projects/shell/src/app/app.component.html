@@ -1,6 +1,10 @@
 <div class="layout" [class.collapsed]="sidebarCollapsed()">
   <nns-topbar class="topbar" (menuToggle)="toggleSidebar()" />
   <nns-sidebar class="sidebar" [items]="menu" [collapsed]="sidebarCollapsed()" />
+  @if (!sidebarCollapsed()) {
+    <!-- Only visible on phones (see app.component.css): tap outside the open menu to close it -->
+    <div class="backdrop" (click)="closeSidebar()"></div>
+  }
   <main class="content">
     <!-- Pages of the shell AND micro-frontends are rendered here -->
     <router-outlet />

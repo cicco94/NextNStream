@@ -46,7 +46,7 @@ export function toErrorMessage(err: unknown): string {
       case 400:
         return 'Invalid input: please check the fields.';
       case 429:
-        return 'Too many requests: the leaderboard can be refreshed once every 10 seconds.';
+        return 'Too many requests: wait a second and try again.';
     }
   }
   return 'Unexpected error, please try again.';

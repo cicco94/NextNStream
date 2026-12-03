@@ -31,7 +31,7 @@ export const SCORE_MANAGER: Product = {
   features: [
     'Live top 10 per game, plus your personal best',
     'Instant score submission: every result is stored, never overwritten',
-    'Built-in rate limiting: 1 leaderboard request every 10 s per caller',
+    'Built-in rate limiting: 1 request per second per caller',
     'Public REST API documented with OpenAPI / Swagger',
   ],
   flow: ['Angular micro-frontend', 'Spring Boot on Google Cloud Run (logs & metrics)', 'Cloud database'],

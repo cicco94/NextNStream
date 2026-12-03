@@ -1,5 +1,6 @@
 <figure>
-  <svg viewBox="0 0 900 272" role="img" aria-labelledby="flow-title flow-desc">
+  <!-- Wide screens: left to right -->
+  <svg class="horizontal" viewBox="0 0 900 272" role="img" aria-labelledby="flow-title flow-desc">
     <title id="flow-title">How data flows in NextNStream</title>
     <desc id="flow-desc">
       The frontend sends data to the cloud backend, which validates it, records logs and metrics,
@@ -72,6 +73,64 @@
       <circle r="5" class="packet out"><animateMotion dur="1.6s" begin="0.8s" repeatCount="indefinite"><mpath href="#req2" /></animateMotion></circle>
       <circle r="4" class="packet in"><animateMotion dur="1.6s" begin="0.4s" repeatCount="indefinite"><mpath href="#res2" /></animateMotion></circle>
       <circle r="4" class="packet in"><animateMotion dur="1.6s" begin="1.2s" repeatCount="indefinite"><mpath href="#res1" /></animateMotion></circle>
+    </g>
+  </svg>
+
+  <!-- Phones: the same diagram, top to bottom -->
+  <svg class="vertical" viewBox="0 0 360 640" role="img" aria-labelledby="flow-title-v">
+    <title id="flow-title-v">How data flows in NextNStream</title>
+    <defs>
+      <marker id="arrow-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" class="arrow-head" />
+      </marker>
+    </defs>
+
+    <!-- 1. Frontend -->
+    <g class="node next">
+      <rect x="20" y="10" width="320" height="130" rx="16" />
+      <text x="180" y="40" class="kicker">NEXT</text>
+      <text x="180" y="66" class="title">Frontend</text>
+      <rect x="105" y="80" width="150" height="26" rx="5" class="screen" />
+      <rect x="117" y="89" width="100" height="8" rx="4" class="bar" />
+      <text x="180" y="126" class="note">✨ made with Generative AI</text>
+    </g>
+
+    <!-- 2. Cloud / Backend -->
+    <g class="node stream">
+      <rect x="20" y="200" width="320" height="236" rx="16" />
+      <text x="180" y="230" class="kicker">STREAM</text>
+      <text x="180" y="258" class="title">☁️ Cloud · Backend</text>
+      <g class="feature"><rect x="45" y="274" width="270" height="30" rx="8" /><text x="180" y="294">REST API · validation</text></g>
+      <g class="feature"><rect x="45" y="312" width="270" height="30" rx="8" /><text x="180" y="332">Rate limiting · security</text></g>
+      <g class="feature highlight"><rect x="45" y="350" width="270" height="30" rx="8" /><text x="180" y="370">📈 Logs &amp; metrics</text></g>
+      <g class="feature"><rect x="45" y="388" width="270" height="30" rx="8" /><text x="180" y="408">Autoscaling containers</text></g>
+    </g>
+
+    <!-- 3. Database (generic) -->
+    <g class="node db">
+      <path d="M70 512 a110 20 0 0 1 220 0 v96 a110 20 0 0 1 -220 0 z" />
+      <ellipse cx="180" cy="512" rx="110" ry="20" class="top" />
+      <text x="180" y="560" class="title">Database</text>
+      <text x="180" y="583" class="note">scalable storage</text>
+      <text x="180" y="601" class="note">every event kept</text>
+    </g>
+
+    <!-- Requests go down, results come back up -->
+    <path id="v-req1" d="M130 140 V198" class="link" marker-end="url(#arrow-v)" />
+    <path id="v-res1" d="M230 198 V142" class="link back" marker-end="url(#arrow-v)" />
+    <text x="118" y="174" class="label to-left">send</text>
+    <text x="242" y="174" class="label to-right">live results</text>
+
+    <path id="v-req2" d="M130 436 V490" class="link" marker-end="url(#arrow-v)" />
+    <path id="v-res2" d="M230 490 V438" class="link back" marker-end="url(#arrow-v)" />
+    <text x="118" y="467" class="label to-left">write</text>
+    <text x="242" y="467" class="label to-right">read</text>
+
+    <g class="packets">
+      <circle r="5" class="packet out"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#v-req1" /></animateMotion></circle>
+      <circle r="5" class="packet out"><animateMotion dur="1.6s" begin="0.8s" repeatCount="indefinite"><mpath href="#v-req2" /></animateMotion></circle>
+      <circle r="4" class="packet in"><animateMotion dur="1.6s" begin="0.4s" repeatCount="indefinite"><mpath href="#v-res2" /></animateMotion></circle>
+      <circle r="4" class="packet in"><animateMotion dur="1.6s" begin="1.2s" repeatCount="indefinite"><mpath href="#v-res1" /></animateMotion></circle>
     </g>
   </svg>
   <figcaption>
