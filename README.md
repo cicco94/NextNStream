@@ -489,6 +489,33 @@ firebase hosting:sites:create nextnstream             # reserve nextnstream.web.
 npm run deploy:firebase                               # publish firebase.json
 ```
 
+### Search engines (SEO)
+
+The site is built to be found on Google at **https://nextnstream.web.app**:
+
+| What | Where | Why |
+|---|---|---|
+| Title, meta description, canonical URL | `projects/shell/src/index.html` | What Google shows in the results; the canonical tells it which address is the real one |
+| Open Graph / Twitter tags + preview image (1200×630) | `index.html`, `projects/shell/public/og-image.jpg` | Preview with image and text when the link is shared on LinkedIn, WhatsApp, Slack, X... |
+| Structured data (JSON-LD) | `index.html` | Describes the website, the author (with LinkedIn and GitHub) and Score Manager |
+| Static summary inside `<nns-root>` | `index.html` | Readable without JavaScript (search engines, previews); Angular replaces it when it starts |
+| A title and a description per page | `title` and `data.description` in `app.routes.ts`, applied by `seo.service.ts` | Each page has its own snippet; canonical and `og:url` follow the current page |
+| `robots.txt` and `sitemap.xml` | `projects/shell/public/` | Tell search engines what to index; **add a `<url>` to the sitemap for every new page** |
+| `X-Robots-Tag: noindex` on `*.run.app` | `docker/nginx.conf.template` | The same site on the Cloud Run address is not indexed, so there's no duplicate content |
+| Favicon | `projects/shell/public/favicon.svg` | Icon in the browser tab and in Google's results |
+
+`deploy.ps1` checks that `robots.txt`, `sitemap.xml` and `og-image.jpg` are in the image before publishing it.
+
+**Once after deploying** (not code):
+
+1. [Google Search Console](https://search.google.com/search-console): add the property `https://nextnstream.web.app/`
+   (URL prefix), verify it with the *HTML tag* method (put the `<meta name="google-site-verification" ...>` tag in
+   `index.html` and deploy), then submit `sitemap.xml` and use *URL inspection → Request indexing* on the home page.
+2. Optional: the same on [Bing Webmaster Tools](https://www.bing.com/webmasters) (it can import from Search Console).
+3. Check the link preview with the [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/).
+4. Link the site from LinkedIn (Featured), the GitHub profile README and your CV: links from other sites are what
+   make a new site rank.
+
 ---
 
 ## 5. Troubleshooting
@@ -545,7 +572,7 @@ nextnstream-frontend/
 ├── Dockerfile                   one image with the whole frontend (nginx)
 ├── deploy.ps1                   build + check + push + deploy on Cloud Run from your PC
 ├── compose.yaml                 docker compose up --build → http://localhost:4200
-├── docker/nginx.conf.template   nginx config of the image
+├── docker/nginx.conf.template   nginx config of the image (incl. noindex on run.app)
 ├── .github/workflows/tests.yml  CI: tests + build on every push and pull request
 ├── package.json                 one set of dependencies for all the apps
 ├── tools/serve-dist.mjs         serves the production build locally (npm run serve:dist)

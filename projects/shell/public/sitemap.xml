@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pages of NextNStream. Add a <url> when you add a page or a micro-frontend. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://nextnstream.web.app/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://nextnstream.web.app/score-manager</loc>
+    <lastmod>2026-12-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nextnstream.web.app/contacts</loc>
+    <lastmod>2026-12-03</lastmod>
+    <priority>0.6</priority>
+  </url>
+</urlset>

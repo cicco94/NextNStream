@@ -2,11 +2,87 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>NextNStream</title>
+  <title>NextNStream · Angular micro-frontends, Spring Boot &amp; Google Cloud</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- SEO: what Google shows in the results. SeoService (app/seo.service.ts) updates them on every page. -->
+  <meta name="description" content="NextNStream: Angular micro-frontends made with Generative AI, powered by real-time data from Java Spring Boot services on Google Cloud Run.">
+  <meta name="author" content="Andrea (cicco94)">
+  <link rel="canonical" href="https://nextnstream.web.app/">
+  <meta name="theme-color" content="#6d28d9">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+  <!-- Link previews on LinkedIn, WhatsApp, Slack, X... -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NextNStream">
+  <meta property="og:title" content="NextNStream · Angular micro-frontends, Spring Boot & Google Cloud">
+  <meta property="og:description" content="Angular micro-frontends made with Generative AI, powered by real-time data from Java Spring Boot services on Google Cloud Run.">
+  <meta property="og:url" content="https://nextnstream.web.app/">
+  <meta property="og:image" content="https://nextnstream.web.app/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="NextNStream: Next, the frontend made with Generative AI; Stream, real-time data from the cloud">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NextNStream · Angular micro-frontends, Spring Boot & Google Cloud">
+  <meta name="twitter:description" content="Angular micro-frontends made with Generative AI, powered by real-time data from Java Spring Boot services on Google Cloud Run.">
+  <meta name="twitter:image" content="https://nextnstream.web.app/og-image.jpg">
+
+  <!-- Structured data: tells Google who made the site and where to find them -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://nextnstream.web.app/#website",
+        "url": "https://nextnstream.web.app/",
+        "name": "NextNStream",
+        "description": "Angular micro-frontends made with Generative AI, powered by real-time data from Java Spring Boot services on Google Cloud Run.",
+        "inLanguage": "en",
+        "author": { "@id": "https://nextnstream.web.app/#author" }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://nextnstream.web.app/#author",
+        "givenName": "Andrea",
+        "alternateName": "cicco94",
+        "email": "mailto:ciccottandrea@gmail.com",
+        "url": "https://nextnstream.web.app/contacts",
+        "sameAs": ["https://www.linkedin.com/in/ciccottandrea", "https://github.com/cicco94"],
+        "knowsAbout": ["Angular", "Micro-frontends", "Java", "Spring Boot", "Google Cloud Run", "Docker", "Generative AI"]
+      },
+      {
+        "@type": "WebApplication",
+        "name": "Score Manager",
+        "url": "https://nextnstream.web.app/score-manager",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any (web browser)",
+        "description": "Real-time game leaderboards: an Angular micro-frontend calling a Java Spring Boot REST API on Google Cloud Run.",
+        "author": { "@id": "https://nextnstream.web.app/#author" },
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
-  <nns-root></nns-root>
+  <nns-root>
+    <!-- Shown until Angular starts (and readable by search engines and link previews without JavaScript).
+         Angular replaces everything inside <nns-root> as soon as the app is ready. -->
+    <main style="max-width: 760px; margin: 48px auto; padding: 0 16px; font-family: system-ui, sans-serif; color: #1f2937">
+      <h1>NextNStream</h1>
+      <p>
+        A platform built from two halves: <strong>Next</strong>, the frontend and every product made with
+        Generative AI as Angular micro-frontends, and <strong>Stream</strong>, real-time data served from the cloud
+        by Java Spring Boot services on Google Cloud Run.
+      </p>
+      <ul>
+        <li><a href="/score-manager">Score Manager</a>: real-time game leaderboards backed by a Spring Boot REST API</li>
+        <li><a href="/contacts">Contacts</a>: email, LinkedIn and GitHub of the author</li>
+      </ul>
+      <noscript><p>This site needs JavaScript to run the interactive applications.</p></noscript>
+    </main>
+  </nns-root>
 </body>
 </html>

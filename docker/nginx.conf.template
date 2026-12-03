@@ -18,6 +18,13 @@ map $http_x_fh_requested_host $public_host {
     ""      $forwarded_host;
 }
 
+# SEO: the site must be indexed only at nextnstream.web.app. When it is opened directly on the Cloud Run
+# address (*.run.app), tell search engines not to index it (an empty value means: no header is sent).
+map $public_host $robots_header {
+    ~\.run\.app$  "noindex";
+    default        "";
+}
+
 server {
     listen ${PORT};
     listen [::]:${PORT};
@@ -35,6 +42,7 @@ server {
     # To add a product: add  "<name>": "...mfe/<name>/remoteEntry.json"  here and copy it in the Dockerfile.
     location = /federation.manifest.json {
         default_type application/json;
+        add_header X-Robots-Tag $robots_header always;
         add_header Cache-Control "no-cache" always;
         return 200 '{"score-manager": "$public_scheme://$public_host/mfe/score-manager/remoteEntry.json", "contacts": "$public_scheme://$public_host/mfe/contacts/remoteEntry.json"}';
     }
@@ -45,6 +53,7 @@ server {
     # add_header is not inherited by a location that has its own add_header, hence the repetition.
     location ~* "-[A-Z0-9]{8}\.(js|css)$" {
         add_header Access-Control-Allow-Origin "*" always;
+        add_header X-Robots-Tag $robots_header always;
         add_header Cache-Control "public, max-age=31536000, immutable" always;
         try_files $uri =404;
     }
@@ -53,12 +62,14 @@ server {
     # so a new deployment is picked up immediately. Missing files → 404, not index.html.
     location ~* \.[a-z0-9]+$ {
         add_header Access-Control-Allow-Origin "*" always;
+        add_header X-Robots-Tag $robots_header always;
         add_header Cache-Control "no-cache" always;
         try_files $uri =404;
     }
 
     # Page URLs (e.g. /score-manager): let Angular's router handle them
     location / {
+        add_header X-Robots-Tag $robots_header always;
         add_header Cache-Control "no-cache" always;
         try_files $uri $uri/ /index.html;
     }

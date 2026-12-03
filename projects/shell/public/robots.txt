@@ -1,0 +1,5 @@
+# NextNStream: everything can be indexed
+User-agent: *
+Allow: /
+
+Sitemap: https://nextnstream.web.app/sitemap.xml
