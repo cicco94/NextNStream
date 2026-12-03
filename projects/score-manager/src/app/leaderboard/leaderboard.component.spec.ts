@@ -44,7 +44,7 @@ describe('LeaderboardComponent', () => {
 
     const el = await searchFor('cicco94');
 
-    expect(el.querySelector('.error')?.textContent).toContain('10 seconds');
+    expect(el.querySelector('.error')?.textContent).toContain('wait a second');
   });
 
   it('does not call the backend when the form is invalid', async () => {

@@ -22,16 +22,20 @@ describe('AppComponent (layout)', () => {
     expect(el.querySelector('nns-footer')).toBeTruthy();
   });
 
-  it('collapses the sidebar when the burger button is clicked', async () => {
+  it('starts with the menu closed and opens it with the burger button', async () => {
     const fixture = TestBed.createComponent(AppComponent);
     await fixture.whenStable();
     const el: HTMLElement = fixture.nativeElement;
 
-    (el.querySelector('.burger') as HTMLButtonElement).click();
-    await fixture.whenStable();
-
     expect(fixture.componentInstance.sidebarCollapsed()).toBe(true);
     expect(el.querySelector('.layout')?.classList).toContain('collapsed');
     expect(el.querySelector('nns-sidebar .label')).toBeNull();
+
+    (el.querySelector('.burger') as HTMLButtonElement).click();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.sidebarCollapsed()).toBe(false);
+    expect(el.querySelector('.layout')?.classList).not.toContain('collapsed');
+    expect(el.querySelectorAll('nns-sidebar .label').length).toBe(3);
   });
 });

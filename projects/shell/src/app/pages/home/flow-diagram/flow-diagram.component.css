@@ -7,6 +7,7 @@ figure {
   border: 1px solid var(--nns-border);
 }
 svg { display: block; width: 100%; max-width: 900px; height: auto; margin: 0 auto; }
+svg.vertical { display: none; max-width: 400px; }
 text { text-anchor: middle; font-family: inherit; fill: var(--nns-text); font-size: 14px; }
 
 .node > rect, .node > path { stroke-width: 2; }
@@ -35,6 +36,8 @@ text { text-anchor: middle; font-family: inherit; fill: var(--nns-text); font-si
 .link.back { stroke-dasharray: 6 5; }
 .arrow-head { fill: var(--nns-muted); }
 .label { font-size: 12px; fill: var(--nns-muted); }
+.label.to-left { text-anchor: end; }
+.label.to-right { text-anchor: start; }
 
 .packet.out { fill: var(--nns-primary); }
 .packet.in { fill: #0891b2; }
@@ -43,3 +46,11 @@ text { text-anchor: middle; font-family: inherit; fill: var(--nns-text); font-si
 }
 
 figcaption { margin-top: 8px; text-align: center; font-size: 14px; color: var(--nns-muted); }
+
+/* Phones: show the vertical diagram, readable without zooming */
+@media (max-width: 600px) {
+  figure { padding: 12px 8px; }
+  svg.horizontal { display: none; }
+  svg.vertical { display: block; }
+  figcaption { font-size: 13px; }
+}
