@@ -25,15 +25,22 @@ function remoteRoutes(nf: NativeFederationResult, remote: string, exportName: st
  * To add a micro-frontend: add a route here, an entry in menu.ts and in public/federation.manifest.json.
  */
 export const routes = (nf: NativeFederationResult): Routes => [
-  { path: '', component: HomeComponent, title: 'NextNStream' },
+  // `data.description` = meta description of the page for Google and link previews (see seo.service.ts)
+  { path: '', component: HomeComponent, title: 'NextNStream · Angular micro-frontends, Spring Boot & Google Cloud' },
   {
     path: 'score-manager',
     title: 'Score Manager · NextNStream',
+    data: {
+      description:
+        'Score Manager: real-time game leaderboards. An Angular micro-frontend calling a Java 27 / ' +
+        'Spring Boot 4.2 REST API on Google Cloud Run.',
+    },
     loadChildren: remoteRoutes(nf, 'score-manager', 'SCORE_MANAGER_ROUTES'), // http://localhost:4201
   },
   {
     path: 'contacts',
     title: 'Contacts · NextNStream',
+    data: { description: 'Contact the author of NextNStream: email, mobile, LinkedIn and GitHub.' },
     loadChildren: remoteRoutes(nf, 'contacts', 'CONTACTS_ROUTES'), // http://localhost:4202
   },
   { path: '**', redirectTo: '' },
