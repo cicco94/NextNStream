@@ -46,4 +46,28 @@ describe('ContactsComponent', () => {
     expect(writeText).toHaveBeenCalledWith('ciccottandrea@gmail.com');
     expect(el.querySelectorAll('.card button')[1].textContent?.trim()).toBe('Copied!');
   });
+
+  it('invites to buy a coffee with PayPal (€2 pre-filled) and shows the IBAN', async () => {
+    const el: HTMLElement = (await render()).nativeElement;
+    const paypal = el.querySelector('.coffee-paypal')!;
+
+    expect(paypal.getAttribute('href')).toBe('https://paypal.me/AndreaCiccotta/2EUR');
+    expect(paypal.getAttribute('target')).toBe('_blank');
+    expect(el.querySelector('.iban')?.textContent).toBe('IT24 V036 6901 6005 4566 2886 013');
+    expect(el.querySelector('.coffee-bank')?.textContent).toContain('Andrea Ciccotta');
+  });
+
+  it('copies the IBAN without spaces, ready for any banking app', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const fixture = await render();
+    const el: HTMLElement = fixture.nativeElement;
+
+    (el.querySelector('.copy-iban') as HTMLButtonElement).click();
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+
+    expect(writeText).toHaveBeenCalledWith('IT24V0366901600545662886013');
+    expect(el.querySelector('.copy-iban')?.textContent?.trim()).toBe('Copied!');
+  });
 });

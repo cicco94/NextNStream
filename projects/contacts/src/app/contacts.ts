@@ -34,3 +34,27 @@ export const CONTACTS: Contact[] = [
     copy: 'https://github.com/cicco94',
   },
 ];
+
+/**
+ * "Buy me a coffee". Payments happen entirely on PayPal / in the payer's banking app:
+ * the site only shows links and the IBAN, no payment data goes through NextNStream.
+ */
+export const COFFEE = {
+  amount: '€2',
+  paypal: {
+    // paypal.me/<user>/<amount><currency> opens PayPal with the amount already filled in
+    url: 'https://paypal.me/AndreaCiccotta/2EUR',
+    display: 'paypal.me/AndreaCiccotta',
+  },
+  bankTransfer: {
+    bank: 'Revolut',
+    holder: 'Andrea Ciccotta',
+    iban: 'IT24V0366901600545662886013',
+    reference: 'A coffee for NextNStream',
+  },
+};
+
+/** "IT24V0366901600545662886013" → "IT24 V036 6901 6005 4566 2886 013" (easier to read and check) */
+export function formatIban(iban: string): string {
+  return iban.replace(/\s+/g, '').replace(/(.{4})/g, '$1 ').trim();
+}

@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { NativeFederationResult } from '@angular-architects/native-federation';
 import { HomeComponent } from './pages/home/home.component';
 import { RemoteUnavailableComponent } from './pages/remote-unavailable/remote-unavailable.component';
+import { PrivacyComponent } from './pages/privacy/privacy.component';
 
 /**
  * Lazy-loads the routes exposed by a micro-frontend. Like a classic lazy route
@@ -42,6 +43,12 @@ export const routes = (nf: NativeFederationResult): Routes => [
     title: 'Contacts · NextNStream',
     data: { description: 'Contact the author of NextNStream: email, mobile, LinkedIn and GitHub.' },
     loadChildren: remoteRoutes(nf, 'contacts', 'CONTACTS_ROUTES'), // http://localhost:4202
+  },
+  {
+    path: 'privacy',
+    component: PrivacyComponent,
+    title: 'Privacy · NextNStream',
+    data: { description: 'Privacy policy of NextNStream: advertising cookies (Google AdSense), data you send, hosting and payments.' },
   },
   { path: '**', redirectTo: '' },
 ];

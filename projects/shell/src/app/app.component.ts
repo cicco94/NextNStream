@@ -4,6 +4,7 @@ import { TopbarComponent } from './layout/topbar/topbar.component';
 import { SidebarComponent } from './layout/sidebar/sidebar.component';
 import { FooterComponent } from './layout/footer/footer.component';
 import { MENU } from './menu';
+import { AdSlotComponent } from './ads/ad-slot.component';
 
 /** Same breakpoint as the @media rules in app.component.css */
 const MOBILE_QUERY = '(max-width: 768px)';
@@ -14,7 +15,7 @@ function isMobile(): boolean {
 
 @Component({
   selector: 'nns-root',
-  imports: [RouterOutlet, TopbarComponent, SidebarComponent, FooterComponent],
+  imports: [RouterOutlet, TopbarComponent, SidebarComponent, FooterComponent, AdSlotComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
 })
