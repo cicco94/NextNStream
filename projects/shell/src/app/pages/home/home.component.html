@@ -5,6 +5,7 @@
     A product platform built from two halves: an experience <strong>generated with Generative AI</strong>,
     powered by <strong>live data streamed from the cloud</strong> by services engineered by hand.
   </p>
+  <a class="hero-cta" routerLink="/contacts">👋 Explore the code &amp; get in touch →</a>
   <nns-flow-diagram />
 </section>
 
@@ -45,3 +46,22 @@
   <nns-product-showcase [product]="product" />
 }
 <div class="coming-soon">➕ More products are on the way: each one is a new micro-frontend plugged into this shell.</div>
+
+<section class="contact-cta">
+  <h2>Curious how it's built? Let's talk.</h2>
+  <p>
+    The whole platform is open: frontend and backend, down to the last line of code.
+    Head to <strong>Contacts</strong> to find:
+  </p>
+  <div class="cta-items">
+    <div class="cta-item">
+      <span class="cta-icon">🐙</span>
+      <div><strong>GitHub</strong><br />All the source code of NextNStream: micro-frontends, Spring Boot API, Docker and CI</div>
+    </div>
+    <div class="cta-item">
+      <span class="cta-icon">💼</span>
+      <div><strong>LinkedIn</strong><br />Get in touch with me about the platform, the technology or a job opportunity</div>
+    </div>
+  </div>
+  <a class="cta-button" routerLink="/contacts">Go to Contacts →</a>
+</section>

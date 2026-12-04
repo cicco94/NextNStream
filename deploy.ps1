@@ -64,7 +64,7 @@ try {
         $manifest -notmatch 'https://nextnstream.web.app/mfe/contacts/remoteEntry.json') {
         throw "Unexpected federation.manifest.json: $manifest"
     }
-    foreach ($file in 'robots.txt', 'sitemap.xml', 'og-image.jpg') {
+    foreach ($file in 'robots.txt', 'sitemap.xml', 'og-image.jpg', 'ads.txt') {
         $code = curl.exe -s -o NUL -w '%{http_code}' "http://localhost:4399/$file"
         if ($code -ne '200') { throw "$file missing from the image (HTTP $code)" }
     }

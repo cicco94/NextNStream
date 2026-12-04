@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { CONTACTS, Contact } from './contacts';
+import { COFFEE, CONTACTS, Contact, formatIban } from './contacts';
 
 /** Main page of the contacts micro-frontend. */
 @Component({
@@ -9,17 +9,23 @@ import { CONTACTS, Contact } from './contacts';
 })
 export class ContactsComponent {
   readonly contacts = CONTACTS;
-  /** Label of the contact just copied, to show "Copied!" for a moment */
+  readonly coffee = COFFEE;
+  readonly iban = formatIban(COFFEE.bankTransfer.iban);
+  /** Label of what was just copied (a contact, or 'IBAN'), to show "Copied!" for a moment */
   readonly copied = signal<string | null>(null);
 
   isExternal(contact: Contact): boolean {
     return contact.href.startsWith('http');
   }
 
-  async copy(contact: Contact): Promise<void> {
+  copy(contact: Contact): Promise<void> {
+    return this.copyText(contact.label, contact.copy);
+  }
+
+  async copyText(label: string, text: string): Promise<void> {
     try {
-      await navigator.clipboard.writeText(contact.copy);
-      this.copied.set(contact.label);
+      await navigator.clipboard.writeText(text);
+      this.copied.set(label);
       setTimeout(() => this.copied.set(null), 1500);
     } catch {
       // Clipboard not available (e.g. not HTTPS): the link still works

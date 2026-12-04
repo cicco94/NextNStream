@@ -14,7 +14,7 @@ export class SubmitScoreComponent {
 
   readonly form = inject(FormBuilder).nonNullable.group({
     gameId: [1, [Validators.required, Validators.min(1)]],
-    username: ['', [Validators.required, Validators.pattern(/\S/)]],
+    username: ['username', [Validators.required, Validators.pattern(/\S/)]],
     score: [0, Validators.required],
   });
 

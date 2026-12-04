@@ -10,14 +10,12 @@ const MIN_INTERVAL_MS = 5_000;
  * The shell and score-manager both call it; the timestamp is stored on `globalThis` (shared by every
  * micro-frontend in the page), so two calls within 5 s become one (the endpoint is rate limited).
  */
-export function warmUpBackend(baseUrl: string, now: number = Date.now()): Promise<void> | undefined {
+export async function warmUpBackend(baseUrl: string, now: number = Date.now()): Promise<void> {
   const store = globalThis as unknown as Record<string, number | undefined>;
   const last = store[LAST_CALL_KEY];
   if (last !== undefined && now - last < MIN_INTERVAL_MS) {
     return undefined;
   }
   store[LAST_CALL_KEY] = now;
-  return fetch(`${baseUrl}/status`)
-    .then((response) => console.debug(`[warm-up] ${baseUrl}/status → ${response.status}`))
-    .catch(() => undefined);
+  await fetch(`${baseUrl}/status`);
 }

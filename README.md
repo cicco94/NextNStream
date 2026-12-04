@@ -9,7 +9,7 @@ by [Native Federation](https://www.npmjs.com/package/@angular-architects/native-
 |---|---|---|
 | `projects/shell` | **Host**: the NextNStream layout (topbar, left menu, footer) | http://localhost:4200 |
 | `projects/score-manager` | **Remote** (micro-frontend): the Score Manager product | http://localhost:4201 |
-| `projects/contacts` | **Remote** (micro-frontend): contacts of the author (mobile, email, LinkedIn, GitHub) | http://localhost:4202 |
+| `projects/contacts` | **Remote** (micro-frontend): contacts of the author (mobile, email, LinkedIn, GitHub) and "Buy me a coffee" (PayPal, Revolut / bank transfer) | http://localhost:4202 |
 
 The shell shows score-manager inside its layout at `/score-manager` and contacts at `/contacts`.
 **Live:** https://nextnstream.web.app
@@ -22,7 +22,7 @@ score-manager calls the Spring Boot backend from `../score-manager`, deployed on
 |---|---|---|
 | **NextNStream** (live) | [nextnstream.web.app](https://nextnstream.web.app) | Home of NextNStream, served through Firebase Hosting |
 | Score Manager page | [nextnstream.web.app/score-manager](https://nextnstream.web.app/score-manager) | The product, inside the layout |
-| Contacts page | [nextnstream.web.app/contacts](https://nextnstream.web.app/contacts) | Mobile, email, LinkedIn, GitHub |
+| Contacts page | [nextnstream.web.app/contacts](https://nextnstream.web.app/contacts) | Mobile, email, LinkedIn, GitHub, "Buy me a coffee" |
 | Frontend on Cloud Run (direct) | [nextnstream-frontend-…run.app](https://nextnstream-frontend-791045478622.europe-west1.run.app) | Same site, original Cloud Run address |
 | **Score Manager API** (live) | [score-manager-…run.app](https://score-manager-791045478622.europe-west1.run.app) | Base URL of the REST API |
 | Swagger UI | […/swagger-ui.html](https://score-manager-791045478622.europe-west1.run.app/swagger-ui.html) | Try `GET /scores` and `POST /scores` from the browser |
@@ -237,11 +237,12 @@ npm test
 - Test files are next to the code: `*.spec.ts`.
 - Existing tests:
   - `shell/src/app/app.component.spec.ts`: layout renders, the menu starts closed and opens with ☰
+  - `shell/src/app/ads/ad-slot.component.spec.ts`: no ad and no Google script until AdSense is configured; then one labelled ad
   - `shell/src/app/warm-up.spec.ts`: the warm-up calls `GET /status`, only once within 5 s, and ignores errors
   - `shell/src/app/app.routes.spec.ts`: score-manager is loaded, fallback page when it's down (with a fake federation runtime)
   - `score-manager/src/app/score.service.spec.ts`: HTTP calls to `/scores`, error messages
   - `score-manager/src/app/leaderboard/leaderboard.component.spec.ts`: table, highlight, 429 message
-  - `contacts/src/app/contacts.component.spec.ts`: the four contacts and their links, copy button
+  - `contacts/src/app/contacts.component.spec.ts`: the four contacts and their links, copy button, PayPal link with €2 and IBAN copy
 
 **On GitHub (CI):** `.github/workflows/tests.yml` runs `npm ci`, `npm test` and `npm run build`
 on every push and pull request (Node 24, Ubuntu). See the results in the repository's **Actions** tab.
@@ -586,10 +587,11 @@ nextnstream-frontend/
     │           ├── app.component.*      the layout grid (menu closed at startup, responsive)
     │           ├── app.config.ts        providers + MODULE_LOADER token (the federation runtime) + warm-up at startup
     │           ├── warm-up.ts           HACK: GET /status on the backend, to wake up the database
+    │           ├── ads/                 Google AdSense: ad slot at the bottom of every page + its config
     │           ├── app.routes.ts        plugs the micro-frontends in at /score-manager and /contacts
     │           ├── menu.ts              left menu entries
     │           ├── layout/              topbar, sidebar, footer
-    │           └── pages/               home (pillars, flow diagram, product cards), "remote not available"
+    │           └── pages/               home (pillars, flow diagram, product cards), privacy, "remote not available"
     ├── score-manager/
     │   ├── federation.config.mjs    exposes ./routes
     │   └── src/
@@ -605,8 +607,8 @@ nextnstream-frontend/
         ├── federation.config.mjs    exposes ./routes
         └── src/app/
             ├── contacts.routes.ts       PUBLIC API: the routes the shell loads at /contacts
-            ├── contacts.component.*     the page: one card per contact, with a "Copy" button
-            └── contacts.ts              the contact data (edit here)
+            ├── contacts.component.*     the page: one card per contact (with "Copy") + "Buy me a coffee"
+            └── contacts.ts              the contact data and the coffee settings: PayPal link, amount, IBAN (edit here)
 ```
 
 ### Responsive layout (phones)
@@ -622,6 +624,52 @@ The site looks the same on a phone as on a PC, adapted to the screen (breakpoint
 - the layout height uses `100dvh`, the real visible height on mobile browsers
 
 To try it on a PC: Chrome DevTools (F12) → device toolbar (Ctrl+Shift+M) → pick a phone.
+
+### "Buy me a coffee" (Contacts page)
+
+The Contacts page invites visitors to offer a coffee (**€2**) in two ways:
+
+- **PayPal**: a button that opens `https://paypal.me/AndreaCiccotta/2EUR`, with the amount already filled in
+  (`paypal.me/<user>/<amount><currency>`)
+- **Revolut / bank transfer**: account holder, IBAN (shown in groups of 4, validated) and a suggested reference,
+  with a **Copy IBAN** button that copies it without spaces, ready for any banking app (SEPA transfer)
+
+No payment goes through NextNStream: the site only shows a link and the bank details, the payment happens on
+PayPal or in the payer's banking app. So there are no API keys, no backend changes and no card data to protect.
+To change the amount, the PayPal user or the IBAN, edit `COFFEE` in `projects/contacts/src/app/contacts.ts`.
+
+### Advertising (Google AdSense)
+
+One discreet ad is shown **at the bottom of every page, just above the bottom bar** (`ads/ad-slot.component.ts`,
+placed after `<router-outlet>` in `app.component.html`):
+
+- it **scrolls with the page**: never fixed, floating or covering content (AdSense also forbids ads in floating boxes)
+- fixed size per screen width, so the page never jumps: **320×50** on phones, **468×60** on tablets, **728×90** on PCs
+- labelled "Advertisement"; one ad per page load (AdSense forbids refreshing ads)
+- **inactive until configured**: while `ADSENSE` in `ads/adsense.config.ts` is empty, nothing is shown and
+  Google's script is never loaded
+
+The bottom bar links to a **Privacy** page (`/privacy`), which AdSense requires: it explains the advertising cookies,
+the data sent to Score Manager, hosting logs and payments. Review it before going live (it's not legal advice).
+
+**How to switch the ads on** (once):
+
+1. Sign up at [adsense.google.com](https://adsense.google.com) and add the site `https://nextnstream.web.app`.
+   If AdSense doesn't accept a `web.app` address, connect your own domain first (see Firebase Hosting above).
+2. ✅ Site verification (publisher ID `ca-pub-1395357315920851`) is already in place: the AdSense script and the
+   `google-adsense-account` meta tag in `projects/shell/src/index.html`, and `projects/shell/public/ads.txt`.
+   After deploying, check https://nextnstream.web.app/ads.txt and click *Verify* in AdSense.
+3. Wait for Google's review (days to weeks). Small sites with little text are sometimes rejected: more content helps.
+4. **Consent banner (required in the EU):** AdSense → *Privacy & messaging* → *European regulations* → create and
+   publish the message. It's Google's own certified consent tool: no code needed, the AdSense script shows it.
+5. Create a display ad unit (AdSense → *Ads* → *By ad unit* → *Display ads*), put its ID in `slot` in
+   `ads/adsense.config.ts` (`client` is already set) and deploy.
+   **Keep _Auto ads_ off** (AdSense → *Ads* → *By site*): otherwise Google adds its own ads anywhere on the page,
+   including full-screen and sticky ones, and the site is no longer "minimally invasive".
+6. **Payments:** AdSense pays in Italy by **SEPA bank transfer** (not PayPal: PayPal Hyperwallet is US-only).
+   Add the Revolut IBAN under *Payments → Payments info*, with the account holder name exactly as on the account;
+   in Italy Google verifies the account with a small test deposit. Earnings are paid monthly once they reach
+   the payment threshold shown in AdSense.
 
 ### Things to remember
 

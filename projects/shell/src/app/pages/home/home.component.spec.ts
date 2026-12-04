@@ -22,6 +22,15 @@ describe('HomeComponent', () => {
     expect(el.querySelector('.pillar.stream')?.textContent).toContain('Cloud');
   });
 
+  it('invites to Contacts for the GitHub code and LinkedIn, at the top and at the bottom', async () => {
+    const el = await render();
+    const links = [...el.querySelectorAll('a.hero-cta, a.cta-button')].map((a) => a.getAttribute('href'));
+
+    expect(links).toEqual(['/contacts', '/contacts']);
+    expect(el.querySelector('.contact-cta')?.textContent).toContain('GitHub');
+    expect(el.querySelector('.contact-cta')?.textContent).toContain('LinkedIn');
+  });
+
   it('shows the data flow diagram: frontend → cloud backend → database', async () => {
     const el = await render();
     const diagram = el.querySelector('nns-flow-diagram svg')!;
