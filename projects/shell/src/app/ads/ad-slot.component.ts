@@ -3,7 +3,8 @@ import { ADSENSE_CONFIG } from './adsense.config';
 
 const SCRIPT_ID = 'adsense-script';
 
-type AdsByGoogle = { push: (options: object) => void }[];
+/** Google's queue: each object pushed asks AdSense to fill one <ins class="adsbygoogle"> */
+type AdsByGoogle = object[];
 
 /**
  * One discreet Google AdSense banner at the bottom of every page, above the bottom bar.

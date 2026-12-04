@@ -20,5 +20,10 @@ export async function warmUpBackend(baseUrl: string, now: number = Date.now()): 
     return undefined;
   }
   store[LAST_CALL_KEY] = now;
-  await fetch(`${baseUrl}/status`);
+  try {
+    const response = await fetch(`${baseUrl}/status`);
+    console.debug(`[warm-up] ${baseUrl}/status → ${response.status}`);
+  } catch {
+    // Backend down or unreachable: the warm-up is only an optimisation, it must never break the app
+  }
 }
