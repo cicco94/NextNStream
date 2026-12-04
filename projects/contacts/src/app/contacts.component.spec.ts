@@ -57,6 +57,16 @@ describe('ContactsComponent', () => {
     expect(el.querySelector('.coffee-bank')?.textContent).toContain('Andrea Ciccotta');
   });
 
+  it('offers Revolut as a separate option that opens revolut.me/andreal3nj', async () => {
+    const el: HTMLElement = (await render()).nativeElement;
+    const revolut = el.querySelector('.coffee-revolut')!;
+
+    expect(revolut.getAttribute('href')).toBe('https://revolut.me/andreal3nj');
+    expect(revolut.getAttribute('target')).toBe('_blank');
+    expect(revolut.textContent).toContain('@andreal3nj');
+    expect(el.querySelectorAll('.coffee-options > *').length).toBe(3);
+  });
+
   it('copies the IBAN without spaces, ready for any banking app', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });

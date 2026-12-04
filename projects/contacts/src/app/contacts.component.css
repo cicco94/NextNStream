@@ -56,10 +56,11 @@ button {
 .coffee-intro { margin: 0 0 16px; }
 .coffee-options {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 14px;
 }
 .coffee-paypal,
+.coffee-revolut,
 .coffee-bank {
   display: flex;
   flex-direction: column;
@@ -72,6 +73,9 @@ button {
 .coffee-brand { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #9a3412; }
 .coffee-paypal { justify-content: center; color: inherit; }
 .coffee-paypal:hover { text-decoration: none; border-color: #0070ba; }
+.coffee-revolut { justify-content: center; color: inherit; }
+.coffee-revolut:hover { text-decoration: none; border-color: #191c1f; }
+.coffee-revolut .coffee-action { background: #191c1f; /* Revolut black */ }
 .coffee-action {
   align-self: flex-start;
   padding: 10px 18px;

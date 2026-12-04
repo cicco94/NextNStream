@@ -50,7 +50,7 @@ import { RouterLink } from '@angular/router';
 
       <h2>Payments</h2>
       <p>
-        "Buy me a coffee" payments happen entirely on PayPal or through your bank: NextNStream never sees or stores your
+        "Buy me a coffee" payments happen entirely on PayPal, Revolut or through your bank: NextNStream never sees or stores your
         payment details.
       </p>
     </article>
