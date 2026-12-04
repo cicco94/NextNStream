@@ -38,6 +38,7 @@ export const CONTACTS: Contact[] = [
 /**
  * "Buy me a coffee". Payments happen entirely on PayPal / in the payer's banking app:
  * the site only shows links and the IBAN, no payment data goes through NextNStream.
+ * Three separate ways: PayPal, Revolut (revolut.me link) and a plain SEPA bank transfer (IBAN).
  */
 export const COFFEE = {
   amount: '€2',
@@ -45,6 +46,12 @@ export const COFFEE = {
     // paypal.me/<user>/<amount><currency> opens PayPal with the amount already filled in
     url: 'https://paypal.me/AndreaCiccotta/2EUR',
     display: 'paypal.me/AndreaCiccotta',
+  },
+  revolut: {
+    // revolut.me/<revtag> opens the Revolut app (or a web page to pay by card / Apple Pay).
+    // The payer types the amount: personal revolut.me links can't pre-fill it.
+    url: 'https://revolut.me/andreal3nj',
+    display: '@andreal3nj',
   },
   bankTransfer: {
     bank: 'Revolut',

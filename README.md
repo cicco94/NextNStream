@@ -9,7 +9,7 @@ by [Native Federation](https://www.npmjs.com/package/@angular-architects/native-
 |---|---|---|
 | `projects/shell` | **Host**: the NextNStream layout (topbar, left menu, footer) | http://localhost:4200 |
 | `projects/score-manager` | **Remote** (micro-frontend): the Score Manager product | http://localhost:4201 |
-| `projects/contacts` | **Remote** (micro-frontend): contacts of the author (mobile, email, LinkedIn, GitHub) and "Buy me a coffee" (PayPal, Revolut / bank transfer) | http://localhost:4202 |
+| `projects/contacts` | **Remote** (micro-frontend): contacts of the author (mobile, email, LinkedIn, GitHub) and "Buy me a coffee" (PayPal, Revolut, bank transfer) | http://localhost:4202 |
 
 The shell shows score-manager inside its layout at `/score-manager` and contacts at `/contacts`.
 **Live:** https://nextnstream.web.app
@@ -242,7 +242,7 @@ npm test
   - `shell/src/app/app.routes.spec.ts`: score-manager is loaded, fallback page when it's down (with a fake federation runtime)
   - `score-manager/src/app/score.service.spec.ts`: HTTP calls to `/scores`, error messages
   - `score-manager/src/app/leaderboard/leaderboard.component.spec.ts`: table, highlight, 429 message
-  - `contacts/src/app/contacts.component.spec.ts`: the four contacts and their links, copy button, PayPal link with €2 and IBAN copy
+  - `contacts/src/app/contacts.component.spec.ts`: the four contacts and their links, copy button, PayPal link with €2, Revolut link and IBAN copy
 
 **On GitHub (CI):** `.github/workflows/tests.yml` runs `npm ci`, `npm test` and `npm run build`
 on every push and pull request (Node 24, Ubuntu). See the results in the repository's **Actions** tab.
@@ -608,7 +608,7 @@ nextnstream-frontend/
         └── src/app/
             ├── contacts.routes.ts       PUBLIC API: the routes the shell loads at /contacts
             ├── contacts.component.*     the page: one card per contact (with "Copy") + "Buy me a coffee"
-            └── contacts.ts              the contact data and the coffee settings: PayPal link, amount, IBAN (edit here)
+            └── contacts.ts              the contact data and the coffee settings: PayPal link, amount, Revtag, IBAN (edit here)
 ```
 
 ### Responsive layout (phones)
@@ -627,16 +627,21 @@ To try it on a PC: Chrome DevTools (F12) → device toolbar (Ctrl+Shift+M) → p
 
 ### "Buy me a coffee" (Contacts page)
 
-The Contacts page invites visitors to offer a coffee (**€2**) in two ways:
+The Contacts page invites visitors to offer a coffee (**€2**) in three separate ways:
 
 - **PayPal**: a button that opens `https://paypal.me/AndreaCiccotta/2EUR`, with the amount already filled in
   (`paypal.me/<user>/<amount><currency>`)
-- **Revolut / bank transfer**: account holder, IBAN (shown in groups of 4, validated) and a suggested reference,
+- **Revolut**: a button that opens `https://revolut.me/andreal3nj` (Revtag `@andreal3nj`). On a phone with the
+  Revolut app it opens the payment screen directly; otherwise a Revolut web page lets anyone pay by card or
+  Apple Pay. The payer types the amount (personal revolut.me links can't pre-fill it), so the button says
+  "suggested €2". For non-Revolut payers, *Revtag discoverability* must be on in the Revolut app; Revolut caps
+  card payments received via the link (about £250/week)
+- **Bank transfer (IBAN)**: account holder, IBAN (shown in groups of 4, validated) and a suggested reference,
   with a **Copy IBAN** button that copies it without spaces, ready for any banking app (SEPA transfer)
 
-No payment goes through NextNStream: the site only shows a link and the bank details, the payment happens on
-PayPal or in the payer's banking app. So there are no API keys, no backend changes and no card data to protect.
-To change the amount, the PayPal user or the IBAN, edit `COFFEE` in `projects/contacts/src/app/contacts.ts`.
+No payment goes through NextNStream: the site only shows links and the bank details, the payment happens on
+PayPal, Revolut or in the payer's banking app. So there are no API keys, no backend changes and no card data to protect.
+To change the amount, the PayPal user, the Revtag or the IBAN, edit `COFFEE` in `projects/contacts/src/app/contacts.ts`.
 
 ### Advertising (Google AdSense)
 

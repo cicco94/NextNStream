@@ -24,7 +24,7 @@
 <section class="coffee">
   <h2 class="coffee-title">☕ Buy me a coffee</h2>
   <p class="coffee-intro">
-    Enjoyed NextNStream? Buy me a coffee ☕: {{ coffee.amount }} is plenty, and it helps keep the platform growing.
+    Enjoyed NextNStream? Buy me a coffee ☕ with PayPal, Revolut or a bank transfer: {{ coffee.amount }} is plenty, and it helps keep the platform growing.
   </p>
 
   <div class="coffee-options">
@@ -34,8 +34,14 @@
       <small>{{ coffee.paypal.display }}</small>
     </a>
 
+    <a class="coffee-revolut" [href]="coffee.revolut.url" target="_blank" rel="noopener">
+      <span class="coffee-brand">Revolut</span>
+      <span class="coffee-action">Pay with Revolut →</span>
+      <small>{{ coffee.revolut.display }} · suggested {{ coffee.amount }}, opens the Revolut app or pay by card</small>
+    </a>
+
     <div class="coffee-bank">
-      <span class="coffee-brand">{{ coffee.bankTransfer.bank }} · bank transfer</span>
+      <span class="coffee-brand">Bank transfer (IBAN)</span>
       <dl>
         <dt>Account holder</dt>
         <dd>{{ coffee.bankTransfer.holder }}</dd>
@@ -47,7 +53,7 @@
       <button type="button" class="copy-iban" (click)="copyText('IBAN', coffee.bankTransfer.iban)">
         {{ copied() === 'IBAN' ? 'Copied!' : 'Copy IBAN' }}
       </button>
-      <small>A {{ coffee.bankTransfer.bank }} account: any SEPA bank transfer from your banking app works too.</small>
+      <small>Any SEPA bank transfer from your banking app works ({{ coffee.bankTransfer.bank }} account).</small>
     </div>
   </div>
 </section>
