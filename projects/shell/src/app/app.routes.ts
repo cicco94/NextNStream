@@ -43,7 +43,7 @@ export const routes = (nf: NativeFederationResult): Routes => [
     title: 'Observability · NextNStream',
     data: {
       description:
-        'Observability of NextNStream: live Grafana dashboards with uptime checks and application metrics ' +
+        'Observability of NextNStream: live Grafana dashboards with the application metrics ' +
         '(traffic, latency, errors, database) of every product.',
     },
     loadChildren: remoteRoutes(nf, 'observability', 'OBSERVABILITY_ROUTES'), // http://localhost:4203

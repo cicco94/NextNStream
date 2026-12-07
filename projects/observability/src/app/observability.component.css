@@ -12,7 +12,6 @@ h1 { margin-top: 0; }
   background: var(--nns-surface, #fff);
   border: 1px solid var(--nns-border, #e5e7eb);
 }
-.pillar.outside { border-top: 4px solid #0ea5e9; }
 .pillar.inside { border-top: 4px solid #f97316; }
 .badge { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--nns-muted, #6b7280); }
 .pillar h2 { margin: 6px 0; font-size: 20px; }

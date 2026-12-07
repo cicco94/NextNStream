@@ -14,11 +14,11 @@ describe('ObservabilityComponent', () => {
     return fixture.nativeElement;
   }
 
-  it('explains what is monitored from the outside and from the inside', async () => {
+  it('explains which metrics the services send to Grafana', async () => {
     const el = await render();
     const titles = [...el.querySelectorAll('.pillar h2')].map((h) => h.textContent?.trim());
 
-    expect(titles).toEqual(['Uptime checks', 'Application metrics']);
+    expect(titles).toEqual(['Application metrics']);
   });
 
   it('shows one card per monitored product, Score Manager first', async () => {

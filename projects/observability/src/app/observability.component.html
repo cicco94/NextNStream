@@ -1,27 +1,12 @@
 <h1>📈 Observability</h1>
 <p class="intro">
-  Every NextNStream product is watched around the clock, <strong>from the outside</strong> and
-  <strong>from the inside</strong>. This page collects the live dashboards (Grafana and similar tools),
-  so you can see how each service is doing right now.
+  Every NextNStream service sends its own metrics to Grafana Cloud. This page collects the live dashboards
+  (Grafana and similar tools), so you can see how each service is doing right now.
 </p>
 
 <section class="pillars">
-  <article class="pillar outside">
-    <span class="badge">🌍 From the outside</span>
-    <h2>Uptime checks</h2>
-    <p>
-      Probes in Frankfurt and Paris call each product every few minutes, like a real user would,
-      and measure whether it answers and how fast.
-    </p>
-    <ul>
-      <li>HTTP checks on the frontend and on the APIs</li>
-      <li>Response time split into DNS, TLS and processing</li>
-      <li>SSL certificate expiry</li>
-    </ul>
-  </article>
-
   <article class="pillar inside">
-    <span class="badge">🔬 From the inside</span>
+    <span class="badge">🔬 Inside the services</span>
     <h2>Application metrics</h2>
     <p>
       The Spring Boot services push their own metrics every 30 seconds, with Micrometer over
