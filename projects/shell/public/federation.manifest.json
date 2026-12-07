@@ -1,4 +1,5 @@
 {
   "score-manager": "http://localhost:4201/remoteEntry.json",
+  "observability": "http://localhost:4203/remoteEntry.json",
   "contacts": "http://localhost:4202/remoteEntry.json"
 }

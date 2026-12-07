@@ -17,7 +17,7 @@ describe('AppComponent (layout)', () => {
     const el: HTMLElement = fixture.nativeElement;
 
     expect(el.querySelector('nns-topbar')?.textContent).toContain('NextNStream');
-    expect(el.querySelectorAll('nns-sidebar a').length).toBe(3);
+    expect(el.querySelectorAll('nns-sidebar a').length).toBe(4); // Home, Score Manager, Observability, Contacts
     expect(el.querySelector('main router-outlet')).toBeTruthy();
     expect(el.querySelector('nns-footer')).toBeTruthy();
   });
@@ -36,6 +36,6 @@ describe('AppComponent (layout)', () => {
 
     expect(fixture.componentInstance.sidebarCollapsed()).toBe(false);
     expect(el.querySelector('.layout')?.classList).not.toContain('collapsed');
-    expect(el.querySelectorAll('nns-sidebar .label').length).toBe(3);
+    expect(el.querySelectorAll('nns-sidebar .label').length).toBe(4);
   });
 });

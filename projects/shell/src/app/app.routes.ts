@@ -39,6 +39,16 @@ export const routes = (nf: NativeFederationResult): Routes => [
     loadChildren: remoteRoutes(nf, 'score-manager', 'SCORE_MANAGER_ROUTES'), // http://localhost:4201
   },
   {
+    path: 'observability',
+    title: 'Observability · NextNStream',
+    data: {
+      description:
+        'Observability of NextNStream: live Grafana dashboards with uptime checks and application metrics ' +
+        '(traffic, latency, errors, database) of every product.',
+    },
+    loadChildren: remoteRoutes(nf, 'observability', 'OBSERVABILITY_ROUTES'), // http://localhost:4203
+  },
+  {
     path: 'contacts',
     title: 'Contacts · NextNStream',
     data: { description: 'Contact the author of NextNStream: email, mobile, LinkedIn and GitHub.' },

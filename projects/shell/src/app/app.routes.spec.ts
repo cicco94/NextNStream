@@ -24,6 +24,17 @@ describe('shell routes', () => {
     expect(result).toBe(remoteRoutes);
   });
 
+  it('loads the routes exposed by observability', async () => {
+    const remoteRoutes: Routes = [{ path: '', children: [] }];
+    const load = vi.fn().mockResolvedValue({ OBSERVABILITY_ROUTES: remoteRoutes });
+    const route = routes(fakeFederation(load)).find((r) => r.path === 'observability')!;
+
+    const result = await route.loadChildren!();
+
+    expect(load).toHaveBeenCalledWith('observability', './routes');
+    expect(result).toBe(remoteRoutes);
+  });
+
   it('loads the routes exposed by contacts', async () => {
     const remoteRoutes: Routes = [{ path: '', children: [] }];
     const load = vi.fn().mockResolvedValue({ CONTACTS_ROUTES: remoteRoutes });
