@@ -56,11 +56,14 @@ try {
     $headers = curl.exe -s -D - -o NUL http://localhost:4399/mfe/score-manager/remoteEntry.json
     $contacts = curl.exe -s -o NUL -w '%{http_code}' http://localhost:4399/mfe/contacts/remoteEntry.json
     if ($contacts -ne '200') { throw "contacts micro-frontend missing from the image (HTTP $contacts)" }
+    $observability = curl.exe -s -o NUL -w '%{http_code}' http://localhost:4399/mfe/observability/remoteEntry.json
+    if ($observability -ne '200') { throw "observability micro-frontend missing from the image (HTTP $observability)" }
     if (-not ($headers -match 'Access-Control-Allow-Origin')) {
         throw 'remoteEntry.json has no CORS header: the image does not contain docker/nginx.conf.template of this folder'
     }
     $manifest = curl.exe -s -H 'X-Fh-Requested-Host: nextnstream.web.app' -H 'X-Forwarded-Proto: https' http://localhost:4399/federation.manifest.json
     if ($manifest -notmatch 'https://nextnstream.web.app/mfe/score-manager/remoteEntry.json' -or
+        $manifest -notmatch 'https://nextnstream.web.app/mfe/observability/remoteEntry.json' -or
         $manifest -notmatch 'https://nextnstream.web.app/mfe/contacts/remoteEntry.json') {
         throw "Unexpected federation.manifest.json: $manifest"
     }

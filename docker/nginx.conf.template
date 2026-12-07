@@ -44,7 +44,7 @@ server {
         default_type application/json;
         add_header X-Robots-Tag $robots_header always;
         add_header Cache-Control "no-cache" always;
-        return 200 '{"score-manager": "$public_scheme://$public_host/mfe/score-manager/remoteEntry.json", "contacts": "$public_scheme://$public_host/mfe/contacts/remoteEntry.json"}';
+        return 200 '{"score-manager": "$public_scheme://$public_host/mfe/score-manager/remoteEntry.json", "observability": "$public_scheme://$public_host/mfe/observability/remoteEntry.json", "contacts": "$public_scheme://$public_host/mfe/contacts/remoteEntry.json"}';
     }
 
     # Angular bundles with a content hash in the name (e.g. main-AB12CD34.js) never change: cache 1 year

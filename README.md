@@ -9,9 +9,10 @@ by [Native Federation](https://www.npmjs.com/package/@angular-architects/native-
 |---|---|---|
 | `projects/shell` | **Host**: the NextNStream layout (topbar, left menu, footer) | http://localhost:4200 |
 | `projects/score-manager` | **Remote** (micro-frontend): the Score Manager product | http://localhost:4201 |
+| `projects/observability` | **Remote** (micro-frontend): what is monitored and the links to the live Grafana dashboards of every product | http://localhost:4203 |
 | `projects/contacts` | **Remote** (micro-frontend): contacts of the author (mobile, email, LinkedIn, GitHub) and "Buy me a coffee" (PayPal, Revolut, bank transfer) | http://localhost:4202 |
 
-The shell shows score-manager inside its layout at `/score-manager` and contacts at `/contacts`.
+The shell shows score-manager inside its layout at `/score-manager`, observability at `/observability` and contacts at `/contacts`.
 **Live:** https://nextnstream.web.app
 score-manager calls the Spring Boot backend from `../score-manager`, deployed on Google Cloud Run
 (https://score-manager-791045478622.europe-west1.run.app).
@@ -22,6 +23,7 @@ score-manager calls the Spring Boot backend from `../score-manager`, deployed on
 |---|---|---|
 | **NextNStream** (live) | [nextnstream.web.app](https://nextnstream.web.app) | Home of NextNStream, served through Firebase Hosting |
 | Score Manager page | [nextnstream.web.app/score-manager](https://nextnstream.web.app/score-manager) | The product, inside the layout |
+| Observability page | [nextnstream.web.app/observability](https://nextnstream.web.app/observability) | Live dashboards (Grafana) of every product |
 | Contacts page | [nextnstream.web.app/contacts](https://nextnstream.web.app/contacts) | Mobile, email, LinkedIn, GitHub, "Buy me a coffee" |
 | Frontend on Cloud Run (direct) | [nextnstream-frontend-…run.app](https://nextnstream-frontend-791045478622.europe-west1.run.app) | Same site, original Cloud Run address |
 | **Score Manager API** (live) | [score-manager-…run.app](https://score-manager-791045478622.europe-west1.run.app) | Base URL of the REST API |
@@ -175,7 +177,7 @@ See [Which backend is used](#which-backend-is-used).
 cd C:\Users\cicco\Projects\nextnstream-frontend
 git pull                 # get the latest changes (if you work with a remote repo)
 npm install              # only needed if package.json / package-lock.json changed
-npm start                # starts score-manager (4201), contacts (4202) and shell (4200)
+npm start                # starts score-manager (4201), contacts (4202), observability (4203) and shell (4200)
 ```
 
 Open **http://localhost:4200**. Stop everything with **Ctrl + C** in the terminal.
@@ -190,11 +192,12 @@ Code changes reload automatically in the browser, in all the apps.
 | `npm run start:shell` | Only the shell on :4200 (score-manager shows "not available") |
 | `npm run start:score-manager` | Only score-manager on :4201, without the layout. Handy when you work only on that product |
 | `npm run start:contacts` | Only contacts on :4202, without the layout |
+| `npm run start:observability` | Only observability on :4203, without the layout |
 | `npm test` | All unit tests once (score-manager, then shell) |
 | `npx ng test score-manager` | Tests of one project in **watch mode** (re-run on every save) |
 | `npx ng test shell` | Same, for the shell |
 | `npm run build` | Production build of all the apps into `dist/` |
-| `npm run serve:dist` | Serves the production build (after `npm run build`) on :4200, :4201 and :4202 |
+| `npm run serve:dist` | Serves the production build (after `npm run build`) on :4200, :4201, :4202 and :4203 |
 | `npm run docker:up` / `docker:down` | Builds and runs the whole frontend in Docker on :4200 ([Docker](#4b-docker-and-deploy-on-google-cloud)) |
 
 ### Which backend is used
@@ -291,7 +294,7 @@ A plain static file server works only if it sends CORS headers for score-manager
 
 ```powershell
 npm run build          # builds all the apps into dist/
-npm run serve:dist     # serves them: shell on :4200, score-manager on :4201, contacts on :4202
+npm run serve:dist     # serves them: shell on :4200, score-manager on :4201, contacts on :4202, observability on :4203
 ```
 
 Open **http://localhost:4200**. Stop with **Ctrl + C**.
@@ -302,7 +305,7 @@ Open **http://localhost:4200**. Stop with **Ctrl + C**.
 `serve:dist` runs `tools/serve-dist.mjs`, a small web server with no extra dependencies that
 behaves like the production servers should:
 
-- **score-manager** (:4201) and **contacts** (:4202) are served with CORS headers, so the shell can load them
+- **score-manager** (:4201), **contacts** (:4202) and **observability** (:4203) are served with CORS headers, so the shell can load them
 - **shell** (:4200) sends `index.html` for unknown URLs, so reloading `/score-manager` works
 - the API is called directly on Cloud Run, like in development
 
@@ -323,6 +326,7 @@ deployed on Cloud Run ([Which backend is used](#which-backend-is-used)).
 nextnstream-frontend image (nginx)
 ├── /                          shell (layout + home)
 ├── /mfe/score-manager/        score-manager micro-frontend
+├── /mfe/observability/        observability micro-frontend
 └── /mfe/contacts/             contacts micro-frontend
 browser ──► https://…run.app/scores   backend (separate, already online)
 ```
@@ -352,7 +356,7 @@ docker run --rm -p 4200:8080 nextnstream-frontend
   files go into `nginx:stable-alpine`, so the final image is small and has no Node.js inside.
 - **nginx** (`docker/nginx.conf.template`):
   - listens on `$PORT` (8080 by default), the port Cloud Run gives to the container
-  - serves the shell at `/`, score-manager at `/mfe/score-manager/` and contacts at `/mfe/contacts/`: everything comes from the
+  - serves the shell at `/`, score-manager at `/mfe/score-manager/`, observability at `/mfe/observability/` and contacts at `/mfe/contacts/`: everything comes from the
     **same address**, so loading the micro-frontend needs no CORS
   - generates `federation.manifest.json` on every request from the address the site was opened with
     (`http://localhost:4200/...` locally, `https://<service>.run.app/...` on Cloud Run): the **same image**
@@ -588,7 +592,7 @@ nextnstream-frontend/
     │           ├── app.config.ts        providers + MODULE_LOADER token (the federation runtime) + warm-up at startup
     │           ├── warm-up.ts           HACK: GET /status on the backend, to wake up the database
     │           ├── ads/                 Google AdSense: ad slot at the bottom of every page + its config
-    │           ├── app.routes.ts        plugs the micro-frontends in at /score-manager and /contacts
+    │           ├── app.routes.ts        plugs the micro-frontends in at /score-manager, /observability and /contacts
     │           ├── menu.ts              left menu entries
     │           ├── layout/              topbar, sidebar, footer
     │           └── pages/               home (pillars, flow diagram, product cards), privacy, "remote not available"
@@ -603,6 +607,12 @@ nextnstream-frontend/
     │           ├── leaderboard/             GET /scores
     │           ├── submit-score/            POST /scores
     │           └── score.service.ts         HTTP calls (backend URL) + error messages
+    ├── observability/
+    │   ├── federation.config.mjs    exposes ./routes
+    │   └── src/app/
+    │       ├── observability.routes.ts      PUBLIC API: the routes the shell loads at /observability
+    │       ├── observability.component.*    the page: what is monitored + one card per product with its dashboards
+    │       └── observability.ts             products and dashboard links (edit here to add a dashboard or a tool)
     └── contacts/
         ├── federation.config.mjs    exposes ./routes
         └── src/app/

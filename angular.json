@@ -221,6 +221,113 @@
         }
       }
     },
+    "observability": {
+      "projectType": "application",
+      "root": "projects/observability",
+      "sourceRoot": "projects/observability/src",
+      "prefix": "ob",
+      "architect": {
+        "build": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "projectName": "observability"
+          },
+          "configurations": {
+            "production": {
+              "target": "observability:esbuild:production"
+            },
+            "development": {
+              "target": "observability:esbuild:development",
+              "dev": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "esbuild": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/observability",
+            "browser": "projects/observability/src/main.ts",
+            "tsConfig": "projects/observability/tsconfig.app.json",
+            "polyfills": [
+              "es-module-shims"
+            ],
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/observability/public"
+              }
+            ],
+            "styles": [
+              "projects/observability/src/styles.css"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
+            "test": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "polyfills": []
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "projectName": "observability",
+            "target": "observability:serve-original:development",
+            "devServer": true,
+            "dev": true,
+            "port": 0,
+            "rebuildDelay": 500
+          }
+        },
+        "serve-original": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "port": 4203
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "observability:esbuild:production"
+            },
+            "development": {
+              "buildTarget": "observability:esbuild:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "runner": "vitest",
+            "tsConfig": "projects/observability/tsconfig.spec.json",
+            "buildTarget": "observability:esbuild:test"
+          }
+        }
+      }
+    },
     "contacts": {
       "projectType": "application",
       "root": "projects/contacts",

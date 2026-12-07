@@ -1,0 +1,43 @@
+<h1>📈 Observability</h1>
+<p class="intro">
+  Every NextNStream service sends its own metrics to Grafana Cloud. This page collects the live dashboards
+  (Grafana and similar tools), so you can see how each service is doing right now.
+</p>
+
+<section class="pillars">
+  <article class="pillar inside">
+    <span class="badge">🔬 Inside the services</span>
+    <h2>Application metrics</h2>
+    <p>
+      The Spring Boot services push their own metrics every 30 seconds, with Micrometer over
+      OpenTelemetry (OTLP), to Grafana Cloud.
+    </p>
+    <ul>
+      <li>Requests, errors and latency per endpoint</li>
+      <li>Database connection pool and query duration</li>
+      <li>JVM memory, CPU and garbage collection</li>
+    </ul>
+  </article>
+</section>
+
+<h2 class="section-title">Products</h2>
+@for (product of products; track product.name) {
+  <article class="product">
+    <h3><span class="icon">{{ product.icon }}</span> {{ product.name }}</h3>
+    <p>{{ product.description }}</p>
+    <ul class="signals">
+      @for (signal of product.signals; track signal) {
+        <li>{{ signal }}</li>
+      }
+    </ul>
+    <div class="links">
+      @for (link of product.links; track link.url) {
+        <a class="link" [href]="link.url" target="_blank" rel="noopener">
+          <span class="tool">{{ link.tool }}</span>
+          <span class="label">{{ link.label }} →</span>
+          <small>{{ link.description }}</small>
+        </a>
+      }
+    </div>
+  </article>
+}

@@ -33,6 +33,7 @@ RUN sed -i 's/\r$//' /etc/nginx/templates/default.conf.template
 # Shell at "/", micro-frontends under "/mfe/<name>/"
 COPY --from=build /app/dist/shell/browser /usr/share/nginx/html
 COPY --from=build /app/dist/score-manager/browser /usr/share/nginx/html/mfe/score-manager
+COPY --from=build /app/dist/observability/browser /usr/share/nginx/html/mfe/observability
 COPY --from=build /app/dist/contacts/browser /usr/share/nginx/html/mfe/contacts
 
 EXPOSE 8080
